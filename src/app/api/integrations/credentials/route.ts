@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { encryptUserApiKey } from "@/lib/ai/user-openrouter-key";
+import { platformFetch } from "@/lib/integrations/platform-token";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,8 +30,12 @@ export async function POST(request: Request) {
   if (!body || !providers.includes(body.provider as Provider)) return fail("نوع التكامل غير صالح.");
   if (typeof body.token !== "string" || body.token.trim().length < 12 || body.token.trim().length > 4000) return fail("أدخل access token صالحًا.");
   const provider = body.provider as Provider;
+  const rawToken = body.token.trim();
+  try {
+    await platformFetch(provider === "supabase" ? "https://api.supabase.com/v1/projects" : "https://api.vercel.com/v9/projects?limit=1", rawToken);
+  } catch (e) { return fail(e instanceof Error ? `تعذر التحقق من المفتاح: ${e.message}` : "المفتاح غير صالح أو لا يملك الصلاحيات المطلوبة.", 401); }
   let encrypted: ReturnType<typeof encryptUserApiKey>;
-  try { encrypted = encryptUserApiKey(body.token.trim()); }
+  try { encrypted = encryptUserApiKey(rawToken); }
   catch (e) { return fail(e instanceof Error ? e.message : "تعذر تشفير المفتاح.", 500); }
   const { error } = await db.from("platform_integrations").upsert({
     user_id: user.id, provider, ...encrypted, updated_at: new Date().toISOString()
