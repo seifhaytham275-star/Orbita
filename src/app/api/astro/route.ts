@@ -290,11 +290,13 @@ export async function GET() {
   if (!user) return fail("سجّل الدخول أولًا.", 401);
   const org = await getContext(supabase, user.id);
   if (!org) return fail("لا توجد شركة نشطة مرتبطة بحسابك أو انتهت فترة الوصول.", 403);
-  const { data: tasks, error } = await supabase.from("agent_tasks").select("id,agent_name,title,status,result,created_at")
+  const { data: tasks, error } = await supabase.from("agent_tasks").select("id,agent_name,title,status,result,created_at,input")
     .eq("organization_id", org.id).not("input->>channel", "eq", "orbita-chat").order("created_at", { ascending: false }).limit(25);
   if (error) return fail("تعذر تحميل سجل المهام.", 503);
+  const visibleTasks = (tasks ?? []).filter(task => (task.input as { channel?: string } | null)?.channel !== "orbita-studio")
+    .map(task => (task.input as { channel?: string } | null)?.channel === "orbita-studio" ? { ...task, agent_name: "Studio" } : task);
   const availableAgents: Agent[] = org.planCode === "free" ? ["Insight", "Ledger"] : org.planCode === "pro" ? ["Insight", "Ledger", "Stock"] : ["Insight", "Ledger", "Stock", "Pulse", "Reach", "Echo", "Studio"];
-  return NextResponse.json({ tasks: tasks ?? [], planCode: org.planCode, availableAgents, features: { studio: ["max", "business"].includes(org.planCode), voice: org.planCode === "business", chatbot: org.planCode === "business", aiProvider: ["max", "business"].includes(org.planCode) ? "openrouter" : "local" }, intelligence: { mode: "local_rules", provider: "orbita-local" } });
+  return NextResponse.json({ tasks: visibleTasks, planCode: org.planCode, availableAgents, features: { studio: ["max", "business"].includes(org.planCode), voice: org.planCode === "business", chatbot: org.planCode === "business", aiProvider: ["max", "business"].includes(org.planCode) ? "openrouter" : "local" }, intelligence: { mode: "local_rules", provider: "orbita-local" } });
 }
 
 export async function POST(request: Request) {
@@ -329,9 +331,13 @@ export async function POST(request: Request) {
     return fail("خدمة الذكاء الاصطناعي غير مهيأة على الخادم حاليًا. تواصل مع دعم Orbita.", 503);
   }
 
+  // Keep Studio compatible with production databases whose agent_name constraint
+  // predates Studio. The channel marker preserves the correct identity in the UI.
+  const storageAgent: Agent = agent === "Studio" ? "Insight" : agent;
+  const taskChannel = agent === "Studio" ? "orbita-studio" : "astro-agent";
   const { data: task, error: taskError } = await supabase.from("agent_tasks").insert({
-    organization_id: org.id, requested_by: user.id, agent_name: agent,
-    title: message.slice(0, 180), input: { message, routing_mode: route.mode, model: route.provider }, status: "running"
+    organization_id: org.id, requested_by: user.id, agent_name: storageAgent,
+    title: message.slice(0, 180), input: { message, channel: taskChannel, routing_mode: route.mode, model: route.provider }, status: "running"
   }).select("id,agent_name,title,status,created_at").single();
   if (taskError || !task) return fail("تعذر تسجيل المهمة قبل التنفيذ. لم يتم تنفيذ أي إجراء.", 503);
 
@@ -370,7 +376,7 @@ export async function POST(request: Request) {
       target_type: "agent_task", target_id: task.id,
       metadata: { agent_name: agent, status: execution.status, routing_mode: route.mode, provider: route.provider }
     });
-    return NextResponse.json({ task: updated, reply: finalReply, intelligence: { mode: route.mode, provider } });
+    return NextResponse.json({ task: agent === "Studio" ? { ...updated, agent_name: "Studio" } : updated, reply: finalReply, intelligence: { mode: route.mode, provider } });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "حدث خطأ أثناء تنفيذ المهمة.";
     await supabase.from("agent_tasks").update({ status: "failed", result: { error: reason }, updated_at: new Date().toISOString() })
