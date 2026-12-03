@@ -11,9 +11,9 @@ Arabic-first SaaS workspace for small businesses. Astro coordinates six speciali
 
 ## Current implementation status
 
-This repository contains the company signup/login foundation, one-month access policy, customer/inventory/invoice/booking workspace, independent platform-admin setup/login, audit records, and an Astro task workflow.
+This repository contains the company signup/login foundation, subscription access policy, customer/inventory/invoice/booking workspace, independent platform-admin setup/login, audit records, an Astro task workflow, and a separate Orbita Chat workspace for Business.
 
-Astro currently performs deterministic intent routing and supported database operations. Reach and Echo return clearly labelled draft templates. It is **not yet backed by a local language model**, and WhatsApp delivery, tax e-invoicing, Fawry API collection, InstaPay verification, and automatic subscription billing are not active. Do not describe this build as a fully autonomous AI ERP or production-certified accounting system.
+Astro uses deterministic intent routing and performs only the supported, tenant-scoped database operations. Max and Business use the Orbita-managed OpenRouter key for grounded response generation; Orbita Chat is a separate general-purpose conversation experience for Business. Specialist actions remain bounded by application logic, plan entitlements, approval rules, and database limits. Reach and Echo still include local draft templates. WhatsApp delivery, tax e-invoicing, Fawry API collection, InstaPay verification, and automatic subscription billing are not active. Do not describe this build as a fully autonomous AI ERP or production-certified accounting system.
 
 ## Requirements
 
@@ -39,6 +39,8 @@ Astro currently performs deterministic intent routing and supported database ope
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` (server-only; required for company-username login and admin company listing)
    - `ORBITA_ADMIN_SESSION_SECRET` (server-only HMAC signing secret)
+   - `OPENROUTER_API_KEY` (server-only Orbita platform key; required for Max/Business AI generation)
+   - `OPENROUTER_MAX_MODEL` and `OPENROUTER_BUSINESS_MODEL` (optional model IDs)
 
    The Supabase service-role key must never be exposed to the browser or committed to Git.
 
@@ -76,9 +78,12 @@ Astro currently performs deterministic intent routing and supported database ope
 - The admin dashboard requires `SUPABASE_SERVICE_ROLE_KEY` to read platform-wide data. Keep it server-side.
 - After a credential has been provisioned through an owner-controlled secure process, sign in at the admin console root URL.
 
-## Astro and agents
+## Astro, Orbita Chat, and agents
 
-- Astro is the user-facing assistant/coordinator; it is separate from the six specialist agents.
+- Astro is the user-facing business assistant/coordinator; it is separate from the six specialist agents.
+- Orbita Chat is a separate general-purpose conversational assistant, currently available to active Business subscriptions.
+- Max and Business use the centrally managed `OPENROUTER_API_KEY` on the server. Customers do not need to create, submit, or store personal OpenRouter keys. Never expose this key to client-side code or commit it to Git.
+- AI usage is bounded by subscription monthly task quotas and a per-user short-window request limit.
 - Ledger can create draft invoices and summarize invoice balances.
 - Stock can list inventory and add products; stock adjustments use a database transaction that records the movement atomically.
 - Pulse can list appointments and create a booking when a future date and time are supplied.

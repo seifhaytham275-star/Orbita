@@ -8,7 +8,7 @@ const items = [
   { id: "approvals", label: "الموافقات" }
 ];
 
-export default function DashSubnav() {
+export default function DashSubnav({ isBusiness = false }: { isBusiness?: boolean }) {
   const [active, setActive] = useState("overview");
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function DashSubnav() {
 
   return (
     <nav className="dash-subnav" aria-label="أقسام لوحة التحكم">
-      {items.map(item => (
+      {[...items, ...(isBusiness ? [{ id: "orbita-chat", label: "Orbita Chat" }] : [])].map(item => (
         <a key={item.id} href={`#${item.id}`} className={active === item.id ? "active" : undefined}>{item.label}</a>
       ))}
     </nav>
