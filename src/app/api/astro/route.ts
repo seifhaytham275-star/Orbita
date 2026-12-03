@@ -293,8 +293,7 @@ export async function GET() {
   const { data: tasks, error } = await supabase.from("agent_tasks").select("id,agent_name,title,status,result,created_at,input")
     .eq("organization_id", org.id).not("input->>channel", "eq", "orbita-chat").order("created_at", { ascending: false }).limit(25);
   if (error) return fail("تعذر تحميل سجل المهام.", 503);
-  const visibleTasks = (tasks ?? []).filter(task => (task.input as { channel?: string } | null)?.channel !== "orbita-studio")
-    .map(task => (task.input as { channel?: string } | null)?.channel === "orbita-studio" ? { ...task, agent_name: "Studio" } : task);
+  const visibleTasks = (tasks ?? []).map(task => (task.input as { channel?: string } | null)?.channel === "orbita-studio" ? { ...task, agent_name: "Studio" } : task);
   const availableAgents: Agent[] = org.planCode === "free" ? ["Insight", "Ledger"] : org.planCode === "pro" ? ["Insight", "Ledger", "Stock"] : ["Insight", "Ledger", "Stock", "Pulse", "Reach", "Echo", "Studio"];
   return NextResponse.json({ tasks: visibleTasks, planCode: org.planCode, availableAgents, features: { studio: ["max", "business"].includes(org.planCode), voice: org.planCode === "business", chatbot: org.planCode === "business", aiProvider: ["max", "business"].includes(org.planCode) ? "openrouter" : "local" }, intelligence: { mode: "local_rules", provider: "orbita-local" } });
 }
