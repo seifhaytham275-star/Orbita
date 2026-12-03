@@ -8,9 +8,14 @@ export async function GET() {
     const token = await getPlatformToken("supabase");
     if (!token) return fail("وصّل حساب Supabase أولًا.", 409);
     const result = await platformFetch("https://api.supabase.com/v1/projects", token);
-    const projects = Array.isArray(result) ? result.map((p: any) => ({
-      id: p.id, name: p.name, region: p.region, status: p.status, createdAt: p.created_at
-    })) : [];
+    const rows = Array.isArray(result) ? result as Record<string, unknown>[] : [];
+    const projects = rows.map(p => ({
+      id: typeof p.id === "string" ? p.id : "",
+      name: typeof p.name === "string" ? p.name : "Unnamed project",
+      region: typeof p.region === "string" ? p.region : null,
+      status: typeof p.status === "string" ? p.status : null,
+      createdAt: typeof p.created_at === "string" ? p.created_at : null
+    }));
     return NextResponse.json({ projects });
   } catch (e) { return fail(e instanceof Error ? e.message : "تعذر الاتصال بـ Supabase.", 502); }
 }
