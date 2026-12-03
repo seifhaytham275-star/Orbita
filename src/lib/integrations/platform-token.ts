@@ -33,5 +33,5 @@ export async function platformFetch(url: string, token: string, init: RequestIni
       ? String((payload as { message: unknown }).message) : `HTTP ${response.status}`;
     throw new Error(detail.slice(0, 300));
   }
-  return payload as any;
+  return payload;
 }
