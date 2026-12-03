@@ -9,6 +9,12 @@ export async function GET(request: Request) {
     if (!token) return fail("وصّل حساب Vercel أولًا.", 409);
     const { searchParams } = new URL(request.url);
     const projectId = searchParams.get("projectId");
+    const deploymentId = searchParams.get("deploymentId");
+    if (deploymentId) {
+      if (deploymentId.length > 200 || !/^[a-zA-Z0-9._-]+$/.test(deploymentId)) return fail("معرّف deployment غير صالح.");
+      const events = await platformFetch(`https://api.vercel.com/v3/deployments/${encodeURIComponent(deploymentId)}/events?limit=100&direction=backward`, token);
+      return NextResponse.json({ events });
+    }
     const [projectPayload, deploymentPayload] = await Promise.all([
       platformFetch("https://api.vercel.com/v9/projects?limit=30", token),
       platformFetch(`https://api.vercel.com/v6/deployments?limit=20${projectId ? `&projectId=${encodeURIComponent(projectId)}` : ""}`, token)
