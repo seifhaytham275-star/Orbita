@@ -22,7 +22,7 @@ export default function IntegrationsWorkspace() {
   const [vercelProjects, setVercelProjects] = useState<VercelProject[]>([]);
   const [deployments, setDeployments] = useState<Deployment[]>([]);
   const [selectedProject, setSelectedProject] = useState("");
-  const [sql, setSql] = useState("select now() as server_time;");
+  const [sql, setSql] = useState("select now() as server_time");
   const [sqlResult, setSqlResult] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
