@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import AstroWorkspace from "./astro-workspace";
+import ChatWorkspace from "./chat-workspace";
 import OperationsWorkspace from "./operations-workspace";
 import ApprovalsWorkspace from "./approvals-workspace";
 import DashSubnav from "./dash-subnav";
@@ -13,7 +14,7 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
   const [{ data: profile }, { data: memberships }] = await Promise.all([
     supabase.from("profiles").select("display_name,platform_role").eq("id",user.id).maybeSingle(),
-    supabase.from("memberships").select("organization_id,role,organizations(name,username,industry,trial_ends_at,subscription_ends_at,subscription_status,features_enabled)").eq("user_id",user.id)
+    supabase.from("memberships").select("organization_id,role,organizations(name,username,industry,plan_code,trial_ends_at,subscription_ends_at,subscription_status,features_enabled)").eq("user_id",user.id)
   ]);
   async function signOut() {
     "use server";
@@ -22,9 +23,11 @@ export default async function DashboardPage() {
     redirect("/login");
   }
   const activeOrgId = memberships?.[0]?.organization_id ?? null;
+  const firstOrganization = memberships?.[0]?.organizations;
+  const activePlanCode = (Array.isArray(firstOrganization) ? firstOrganization[0]?.plan_code : firstOrganization?.plan_code) ?? "free";
   return <main className="dashboard-shell">
     <header className="dash-top"><Link href="/" className="auth-brand">ORBITA</Link><div className="dash-header-actions"><Link href="/dashboard/settings" className="settings-header-link">الإعدادات</Link><form action={signOut}><button className="signout">تسجيل الخروج</button></form></div></header>
-    <DashSubnav />
+    <DashSubnav isBusiness={activePlanCode === "business"} />
     <section id="overview" className="dash-welcome dash-anchor"><p className="eyebrow">Your workspace</p><h1>أهلًا {profile?.display_name || user.email}</h1><p>دي مساحة عملك. من هنا تتابع شركتك والمهام التي يوجّهها Astro إلى الوكلاء المتخصصين.</p></section>
     <section className="dash-grid">
       <article><span className="dash-icon"><Icon name="user" /></span><div><span>نوع الحساب</span><strong>{profile?.platform_role === "admin" ? "مدير المنصة" : "عميل"}</strong></div></article>
@@ -56,6 +59,7 @@ export default async function DashboardPage() {
     {profile?.platform_role === "admin" && <p className="admin-link"><Link href="/admin" className="panel-link">فتح لوحة إدارة الشركات</Link></p>}
     <div id="operations" className="dash-anchor"><OperationsWorkspace organizationId={activeOrgId} /></div>
     <div id="astro" className="dash-anchor"><AstroWorkspace organizationId={activeOrgId} /></div>
+    {activePlanCode === "business" && <div id="orbita-chat" className="dash-anchor"><ChatWorkspace organizationId={activeOrgId} planCode={activePlanCode} /></div>}
     <div id="approvals" className="dash-anchor"><ApprovalsWorkspace /></div>
     <p className="dash-note">نسخة تأسيسية: لا تستخدمها لمعالجة مدفوعات أو بيانات عملاء حقيقية قبل استكمال الإعداد واختبارات الأمان.</p>
   </main>;
