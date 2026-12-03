@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
   const [{ data: profile }, { data: memberships }] = await Promise.all([
     supabase.from("profiles").select("display_name,platform_role").eq("id",user.id).maybeSingle(),
-    supabase.from("memberships").select("organization_id,role,organizations(name,username,industry,plan_code,trial_ends_at,subscription_ends_at,subscription_status,features_enabled)").eq("user_id",user.id)
+    supabase.from("memberships").select("organization_id,role,organizations(name,username,industry,trial_ends_at,subscription_ends_at,subscription_status,features_enabled)").eq("user_id",user.id)
   ]);
   async function signOut() {
     "use server";
@@ -23,8 +23,10 @@ export default async function DashboardPage() {
     redirect("/login");
   }
   const activeOrgId = memberships?.[0]?.organization_id ?? null;
-  const firstOrganization = memberships?.[0]?.organizations;
-  const activePlanCode = (Array.isArray(firstOrganization) ? firstOrganization[0]?.plan_code : firstOrganization?.plan_code) ?? "free";
+  const { data: activeOrganization } = activeOrgId
+    ? await supabase.from("organizations").select("plan_code").eq("id", activeOrgId).maybeSingle()
+    : { data: null };
+  const activePlanCode = activeOrganization?.plan_code ?? "free";
   return <main className="dashboard-shell">
     <header className="dash-top"><Link href="/" className="auth-brand">ORBITA</Link><div className="dash-header-actions"><Link href="/dashboard/settings" className="settings-header-link">الإعدادات</Link><form action={signOut}><button className="signout">تسجيل الخروج</button></form></div></header>
     <DashSubnav isBusiness={activePlanCode === "business"} />
