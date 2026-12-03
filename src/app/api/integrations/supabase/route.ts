@@ -22,9 +22,12 @@ export async function POST(request: Request) {
     if (typeof body?.projectRef !== "string" || !/^[a-z0-9]{20}$/.test(body.projectRef)) return fail("معرّف مشروع Supabase غير صالح.");
     if (typeof body.query !== "string" || body.query.length > 4000) return fail("الاستعلام غير صالح.");
     const query = body.query.trim();
-    // This console intentionally supports read-only SQL only. Mutations/migrations need a separate reviewed workflow.
-    if (!/^(select|with)\b/i.test(query) || /;|\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|execute|call|copy)\b/i.test(query)) {
-      return fail("المسموح هنا استعلامات SELECT للقراءة فقط. تغييرات قاعدة البيانات غير متاحة من هذه الواجهة.");
+    // Restrict the console to simple reads over public-schema tables; no functions or subqueries.
+    const unsafeSyntax = /[;()'"]|--|\/\*|\*\//.test(query);
+    const unsafeWords = /\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|execute|call|copy|into|for\s+update)\b/i.test(query);
+    const nonPublicTable = /\b(from|join)\s+(?!public\.)[a-z_][a-z0-9_]*\s*\./i.test(query);
+    if (!/^select\b/i.test(query) || unsafeSyntax || unsafeWords || nonPublicTable) {
+      return fail("المسموح استعلام SELECT بسيط على جداول public فقط. الدوال وsubqueries وأوامر التعديل غير مدعومة.");
     }
     const result = await platformFetch(`https://api.supabase.com/v1/projects/${body.projectRef}/database/query`, token, {
       method: "POST", body: JSON.stringify({ query })
