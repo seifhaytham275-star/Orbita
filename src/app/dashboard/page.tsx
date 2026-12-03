@@ -3,6 +3,7 @@ import Link from "next/link";
 import AstroWorkspace from "./astro-workspace";
 import OperationsWorkspace from "./operations-workspace";
 import ApprovalsWorkspace from "./approvals-workspace";
+import IntegrationsWorkspace from "./integrations-workspace";
 import DashSubnav from "./dash-subnav";
 import { Icon } from "@/components/icons";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -38,16 +39,11 @@ export default async function DashboardPage() {
         const accessEndsAt = organization?.subscription_ends_at ?? organization?.trial_ends_at;
         const accessActive = ["active", "trial"].includes(organization?.subscription_status || "") && accessEndsAt;
         return <article className="org-card" key={m.organization_id}>
-          <div className="org-card-head">
-            <strong>{organization?.name || "شركة"}</strong>
-            <span className="org-role">{m.role}</span>
-          </div>
+          <div className="org-card-head"><strong>{organization?.name || "شركة"}</strong><span className="org-role">{m.role}</span></div>
           <div className="org-meta">
             <div><b>اسم المستخدم</b><span>{organization?.username || "سيظهر بعد تطبيق تحديث قاعدة البيانات"}</span></div>
             <div><b>النشاط</b><span>{organization?.industry || "غير محدد"}</span></div>
-            <div><b>حالة الوصول</b><span>{accessActive
-              ? `الوصول حتى ${new Date(accessEndsAt as string).toLocaleDateString("ar-EG")}`
-              : `حالة الحساب: ${organization?.subscription_status || "غير معروفة"}`}</span></div>
+            <div><b>حالة الوصول</b><span>{accessActive ? `الوصول حتى ${new Date(accessEndsAt as string).toLocaleDateString("ar-EG")}` : `حالة الحساب: ${organization?.subscription_status || "غير معروفة"}`}</span></div>
             <div><b>المميزات</b><span className={organization?.features_enabled ? "org-badge ok" : "org-badge off"}>{organization?.features_enabled ? "المميزات مفعّلة" : "المميزات موقوفة"}</span></div>
           </div>
         </article>;
@@ -57,6 +53,7 @@ export default async function DashboardPage() {
     <div id="operations" className="dash-anchor"><OperationsWorkspace organizationId={activeOrgId} /></div>
     <div id="astro" className="dash-anchor"><AstroWorkspace organizationId={activeOrgId} /></div>
     <div id="approvals" className="dash-anchor"><ApprovalsWorkspace /></div>
+    <IntegrationsWorkspace />
     <p className="dash-note">نسخة تأسيسية: لا تستخدمها لمعالجة مدفوعات أو بيانات عملاء حقيقية قبل استكمال الإعداد واختبارات الأمان.</p>
   </main>;
 }
