@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState, type CSSProperties } from "react";
 
 type Provider = "supabase" | "vercel";
 type IntegrationStatus = { connected: boolean; updatedAt: string | null };
@@ -8,7 +8,7 @@ type SupabaseProject = { id: string; name: string; region?: string; status?: str
 type VercelProject = { id: string; name: string; framework?: string | null; productionDomain?: string | null };
 type Deployment = { id: string; name: string; state: string; target?: string; url?: string; createdAt?: number };
 
-const panel: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 16, padding: 22, minWidth: 0 };
+const panel: CSSProperties = { background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 16, padding: 22, minWidth: 0 };
 const field: React.CSSProperties = { width: "100%", minHeight: 42, padding: "10px 12px", border: "1px solid var(--line-strong)", borderRadius: 10, background: "var(--bg-soft)", color: "var(--text)" };
 const action: React.CSSProperties = { minHeight: 40, padding: "0 15px", border: "1px solid var(--line-strong)", borderRadius: 10, background: "var(--surface-2)", color: "var(--text)", cursor: "pointer", fontWeight: 650 };
 const primary: React.CSSProperties = { ...action, background: "var(--accent)", color: "var(--on-accent)", borderColor: "var(--accent)" };
