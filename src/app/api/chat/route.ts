@@ -72,7 +72,22 @@ async function callOpenRouter(messages: ChatMessage[]) {
     signal: AbortSignal.timeout(25000),
     cache: "no-store"
   });
-  if (!response.ok) throw new Error("تعذر على Orbita Chat إكمال الطلب من مزود الذكاء الاصطناعي (" + response.status + "). حاول مرة أخرى لاحقًا.");
+  if (!response.ok) {
+    const errorBody = await response.text().catch(() => "");
+    let providerMessage = "";
+    try {
+      const parsed = JSON.parse(errorBody) as { error?: { message?: string } };
+      providerMessage = parsed.error?.message || "";
+    } catch { /* provider may return non-JSON error text */ }
+    console.error("[Orbita Chat] OpenRouter request failed", {
+      status: response.status,
+      model,
+      message: providerMessage.slice(0, 300)
+    });
+    throw new Error(providerMessage
+      ? "OpenRouter رفض الطلب: " + providerMessage.slice(0, 240)
+      : "تعذر على Orbita Chat إكمال الطلب من مزود الذكاء الاصطناعي (" + response.status + "). حاول مرة أخرى لاحقًا.");
+  }
   const payload = await response.json() as {
     choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }>;
     model?: string;
@@ -91,7 +106,8 @@ export async function GET() {
   if (!org) return fail("Orbita Chat متاح حاليًا في باقة Business فقط.", 403);
   const { data: latest, error } = await supabase.from("agent_tasks")
     .select("input,result,created_at").eq("organization_id", org.id)
-    .eq("requested_by", user.id).eq("agent_name", "Chatbot")
+    .eq("requested_by", user.id).eq("agent_name", "Insight")
+    .contains("input", { channel: "orbita-chat" })
     .order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) return fail("تعذر تحميل محادثتك السابقة.", 503);
   const input = latest?.input as { messages?: unknown } | null;
@@ -120,45 +136,59 @@ export async function POST(request: Request) {
   const windowStart = new Date(Date.now() - 60_000).toISOString();
   const { count: recent, error: rateError } = await supabase.from("agent_tasks")
     .select("id", { count: "exact", head: true }).eq("organization_id", org.id)
-    .eq("requested_by", user.id).eq("agent_name", "Chatbot").gte("created_at", windowStart);
+    .eq("requested_by", user.id).eq("agent_name", "Insight")
+    .contains("input", { channel: "orbita-chat" }).gte("created_at", windowStart);
   if (rateError) return fail("تعذر التحقق من معدل الطلبات. حاول مرة أخرى.", 503);
   if ((recent ?? 0) >= 20) return fail("وصلت للحد المؤقت: 20 رسالة في الدقيقة. انتظر قليلًا ثم حاول.", 429);
 
-  const lastUserMessage = messages[messages.length - 1].content;
-  const { data: task, error: taskError } = await supabase.from("agent_tasks").insert({
-    organization_id: org.id,
-    requested_by: user.id,
-    agent_name: "Chatbot",
-    title: lastUserMessage.slice(0, 180),
-    input: { messages },
-    status: "running"
-  }).select("id").single();
-  if (taskError || !task) return fail("تعذر تسجيل الرسالة. قد تكون وصلت إلى حد الاستخدام الشهري لباقة Business.", 429);
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const [{ count: monthlyTasks, error: usageError }, { data: plan, error: planError }] = await Promise.all([
+    supabase.from("agent_tasks").select("id", { count: "exact", head: true })
+      .eq("organization_id", org.id).gte("created_at", monthStart.toISOString()),
+    supabase.from("subscription_plans").select("limits").eq("code", org.planCode).maybeSingle()
+  ]);
+  if (usageError || planError || !plan) return fail("تعذر التحقق من حد الاستخدام الشهري. حاول مرة أخرى.", 503);
+  const limits = plan.limits as { max_agent_tasks_month?: number } | null;
+  const monthlyLimit = Number(limits?.max_agent_tasks_month ?? 0);
+  if (monthlyLimit > 0 && (monthlyTasks ?? 0) >= monthlyLimit) {
+    return fail("وصلت إلى الحد الشهري لاستخدام الذكاء الاصطناعي في باقة Business.", 429);
+  }
 
   try {
     const generated = await callOpenRouter(messages);
-    const { error: updateError } = await supabase.from("agent_tasks").update({
+    const lastUserMessage = messages[messages.length - 1].content;
+    const { error: saveError } = await supabase.from("agent_tasks").insert({
+      organization_id: org.id,
+      requested_by: user.id,
+      // Insight is an existing allowed task type; the channel tag keeps Orbita Chat
+      // separate from Astro's specialist-agent task feed without a DB schema change.
+      agent_name: "Insight",
+      title: lastUserMessage.slice(0, 180),
+      input: { channel: "orbita-chat", messages },
       result: { reply: generated.reply, model: generated.model, provider: "openrouter" },
-      status: "completed",
-      updated_at: new Date().toISOString()
-    }).eq("id", task.id).eq("organization_id", org.id);
-    if (updateError) throw new Error("تعذر حفظ رد Orbita Chat في سجل المحادثة.");
+      status: "completed"
+    });
+    if (saveError) {
+      console.error("[Orbita Chat] Response generated but history save failed", { code: saveError.code });
+      return NextResponse.json({
+        reply: generated.reply,
+        model: generated.model,
+        historySaved: false,
+        warning: "تم إنشاء الرد، لكن تعذر حفظه في سجل المحادثة."
+      });
+    }
     await supabase.from("audit_logs").insert({
       organization_id: org.id,
       actor_id: user.id,
       action: "orbita.chat_message",
       target_type: "agent_task",
-      target_id: task.id,
       metadata: { provider: "openrouter", model: generated.model }
     });
-    return NextResponse.json({ reply: generated.reply, model: generated.model });
+    return NextResponse.json({ reply: generated.reply, model: generated.model, historySaved: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "حدث خطأ أثناء إرسال الرسالة.";
-    await supabase.from("agent_tasks").update({
-      status: "failed",
-      result: { error: message },
-      updated_at: new Date().toISOString()
-    }).eq("id", task.id).eq("organization_id", org.id);
     return fail(message, 502);
   }
 }
