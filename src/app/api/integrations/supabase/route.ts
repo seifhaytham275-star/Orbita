@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     // Restrict the console to simple reads over public-schema tables; no functions or subqueries.
     const unsafeSyntax = /[;()'"]|--|\/\*|\*\//.test(query);
     const unsafeWords = /\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|execute|call|copy|into|for\s+update)\b/i.test(query);
-    const nonPublicTable = /\b(from|join)\s+(?!public\.)[a-z_][a-z0-9_]*\s*\./i.test(query);
+    const nonPublicTable = /\b(from|join)\s+(?!public\.)[a-z_][a-z0-9_.]*/i.test(query);
     if (!/^select\b/i.test(query) || unsafeSyntax || unsafeWords || nonPublicTable) {
       return fail("المسموح استعلام SELECT بسيط على جداول public فقط. الدوال وsubqueries وأوامر التعديل غير مدعومة.");
     }
