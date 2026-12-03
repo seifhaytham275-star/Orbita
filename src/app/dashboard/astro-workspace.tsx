@@ -12,7 +12,6 @@ const agents: { name: Exclude<AgentName,"Astro">; label: string; description: st
  {name:"Reach",label:"التسويق",description:"المحتوى والحملات التسويقية",icon:"↗",prompt:"جهز فكرة تسويقية"},
  {name:"Insight",label:"التحليلات",description:"التقارير ومؤشرات الأداء",icon:"⌁",prompt:"جهز ملخص أداء الشركة"},
  {name:"Studio",label:"Orbita Studio",description:"إنشاء Posts وReels وStories",icon:"✧",prompt:"جهز Reel عن منتج جديد"},
- {name:"Chatbot",label:"Chatbot Assistant",description:"مساعد مستقل لبيانات الشركة",icon:"◌",prompt:"ما ملخص أداء الشركة؟"}
 ];
 const statusLabel:Record<string,string>={queued:"بانتظار التنفيذ",running:"قيد التنفيذ",needs_approval:"تحتاج موافقتك",completed:"اكتملت",failed:"تعذر تنفيذها"};
 export default function AstroWorkspace({organizationId}:{organizationId:string|null}){
@@ -83,7 +82,7 @@ export default function AstroWorkspace({organizationId}:{organizationId:string|n
      {visibleTasks.length?visibleTasks.slice(0,12).map(t=><div className="astro-task-item" key={t.id}><b>{t.title}</b><small>{statusLabel[t.status]||t.status} · {t.agent_name}</small></div>):<p className="astro-empty">لا توجد مهام في هذه المساحة حتى الآن.</p>}
     </aside>
    </div>
-   <p className="astro-local-mode">● Max وBusiness يستخدمان OpenRouter عند ضبط مفتاح الخدمة وموديل كل باقة؛ Business يدعم الإدخال الصوتي والرد المنطوق.</p>
+   <p className="astro-local-mode">● Max وBusiness يستخدمان اتصال OpenRouter المركزي المُدار بواسطة Orbita؛ Business يدعم Astro Voice.</p>
    {notice&&<p className="astro-feedback success">{notice}</p>}{error&&<p className="astro-feedback error">{error}</p>}
   </div>
  </section>;
