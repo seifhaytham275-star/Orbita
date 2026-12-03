@@ -19,12 +19,26 @@ export async function GET(request: Request) {
       platformFetch("https://api.vercel.com/v9/projects?limit=30", token),
       platformFetch(`https://api.vercel.com/v6/deployments?limit=20${projectId ? `&projectId=${encodeURIComponent(projectId)}` : ""}`, token)
     ]);
-    const projects = (projectPayload.projects ?? []).map((p: any) => ({
-      id: p.id, name: p.name, framework: p.framework, productionDomain: p.targets?.production?.url ?? p.alias?.[0] ?? null
-    }));
-    const deployments = (deploymentPayload.deployments ?? []).map((d: any) => ({
-      id: d.uid, name: d.name, state: d.state, target: d.target, url: d.url,
-      createdAt: d.createdAt, readyAt: d.ready
+    const projectRows = (projectPayload as { projects?: Record<string, unknown>[] }).projects ?? [];
+    const deploymentRows = (deploymentPayload as { deployments?: Record<string, unknown>[] }).deployments ?? [];
+    const projects = projectRows.map(p => {
+      const targets = p.targets as { production?: { url?: string } } | undefined;
+      const aliases = Array.isArray(p.alias) ? p.alias : [];
+      return {
+        id: typeof p.id === "string" ? p.id : "",
+        name: typeof p.name === "string" ? p.name : "Unnamed project",
+        framework: typeof p.framework === "string" ? p.framework : null,
+        productionDomain: targets?.production?.url ?? (typeof aliases[0] === "string" ? aliases[0] : null)
+      };
+    });
+    const deployments = deploymentRows.map(d => ({
+      id: typeof d.uid === "string" ? d.uid : "",
+      name: typeof d.name === "string" ? d.name : "Deployment",
+      state: typeof d.state === "string" ? d.state : "UNKNOWN",
+      target: typeof d.target === "string" ? d.target : undefined,
+      url: typeof d.url === "string" ? d.url : undefined,
+      createdAt: typeof d.createdAt === "number" ? d.createdAt : undefined,
+      readyAt: typeof d.ready === "number" ? d.ready : undefined
     }));
     return NextResponse.json({ projects, deployments });
   } catch (e) { return fail(e instanceof Error ? e.message : "تعذر الاتصال بـ Vercel.", 502); }
