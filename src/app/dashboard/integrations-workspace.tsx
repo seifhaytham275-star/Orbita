@@ -21,6 +21,8 @@ export default function IntegrationsWorkspace() {
   const [projects, setProjects] = useState<SupabaseProject[]>([]);
   const [vercelProjects, setVercelProjects] = useState<VercelProject[]>([]);
   const [deployments, setDeployments] = useState<Deployment[]>([]);
+  const [deploymentLogs, setDeploymentLogs] = useState<Record<string, unknown>>({});
+  const [loadingLogs, setLoadingLogs] = useState("");
   const [selectedProject, setSelectedProject] = useState("");
   const [sql, setSql] = useState("select 1 as connection_test");
   const [sqlResult, setSqlResult] = useState<unknown>(null);
@@ -98,6 +100,17 @@ export default function IntegrationsWorkspace() {
     finally { setBusy(false); }
   }
 
+  async function viewDeploymentLogs(deploymentId: string) {
+    setLoadingLogs(deploymentId); setError("");
+    try {
+      const response = await fetch(`/api/integrations/vercel?deploymentId=${encodeURIComponent(deploymentId)}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تعذر تحميل build logs.");
+      setDeploymentLogs(old => ({ ...old, [deploymentId]: data.events }));
+    } catch (e) { setError(e instanceof Error ? e.message : "تعذر تحميل build logs."); }
+    finally { setLoadingLogs(""); }
+  }
+
   async function runReadQuery(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!selectedProject) return;
     setBusy(true); setError(""); setSqlResult(null);
@@ -153,7 +166,7 @@ export default function IntegrationsWorkspace() {
           <div className="ops-inline"><span className="ops-muted">المشاريع</span><strong>{vercelProjects.length}</strong><button type="button" style={action} onClick={() => void loadVercel()} disabled={busy}>تحديث</button></div>
           {vercelProjects.map(p => <div key={p.id} className="ops-record"><b>{p.name}</b><span>{p.framework || "Framework غير محدد"}</span>{p.productionDomain && <a href={`https://${p.productionDomain}`} target="_blank" rel="noreferrer">{p.productionDomain}</a>}</div>)}
           <h4 style={{ marginTop: 10 }}>أحدث عمليات النشر</h4>
-          {deployments.map(d => <div key={d.id} className="ops-record"><b>{d.name}</b><span>{d.state} · {d.target || "preview"}</span>{d.url && <a href={`https://${d.url}`} target="_blank" rel="noreferrer">{d.url}</a>}<small>{d.createdAt ? new Date(d.createdAt).toLocaleString("ar-EG") : ""}</small></div>)}
+          {deployments.map(d => <div key={d.id} className="ops-record"><b>{d.name}</b><span>{d.state} · {d.target || "preview"}</span>{d.url && <a href={`https://${d.url}`} target="_blank" rel="noreferrer">{d.url}</a>}<small>{d.createdAt ? new Date(d.createdAt).toLocaleString("ar-EG") : ""}</small><button type="button" style={action} disabled={busy || loadingLogs === d.id} onClick={() => void viewDeploymentLogs(d.id)}>{loadingLogs === d.id ? "تحميل السجلات..." : "عرض build logs"}</button>{deploymentLogs[d.id] !== undefined && <pre style={{ ...field, maxHeight: 220, overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 11, direction: "ltr" }}>{JSON.stringify(deploymentLogs[d.id], null, 2)}</pre>}</div>)}
           {!deployments.length && <p className="ops-muted">لا توجد عمليات نشر ظاهرة.</p>}
           <button type="button" style={action} disabled={busy} onClick={() => void disconnect("vercel")}>فصل Vercel</button>
         </div>}
