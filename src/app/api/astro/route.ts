@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { decryptUserApiKey } from "@/lib/ai/user-openrouter-key";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -294,7 +293,7 @@ export async function GET() {
   const { data: tasks, error } = await supabase.from("agent_tasks").select("id,agent_name,title,status,result,created_at")
     .eq("organization_id", org.id).order("created_at", { ascending: false }).limit(25);
   if (error) return fail("تعذر تحميل سجل المهام.", 503);
-  const availableAgents: Agent[] = org.planCode === "free" ? ["Insight", "Ledger"] : org.planCode === "pro" ? ["Insight", "Ledger", "Stock"] : ["Insight", "Ledger", "Stock", "Pulse", "Reach", "Echo", "Studio", ...(org.planCode === "business" ? ["Chatbot" as Agent] : [])];
+  const availableAgents: Agent[] = org.planCode === "free" ? ["Insight", "Ledger"] : org.planCode === "pro" ? ["Insight", "Ledger", "Stock"] : ["Insight", "Ledger", "Stock", "Pulse", "Reach", "Echo", "Studio"];
   return NextResponse.json({ tasks: tasks ?? [], planCode: org.planCode, availableAgents, features: { studio: ["max", "business"].includes(org.planCode), voice: org.planCode === "business", chatbot: org.planCode === "business", aiProvider: ["max", "business"].includes(org.planCode) ? "openrouter" : "local" }, intelligence: { mode: "local_rules", provider: "orbita-local" } });
 }
 
@@ -307,7 +306,7 @@ export async function POST(request: Request) {
     ? (body as { message?: unknown }).message : undefined;
   const rawAgent = body && typeof body === "object" && !Array.isArray(body) && "agent" in body
     ? (body as { agent?: unknown }).agent : undefined;
-  const allowedAgents: Agent[] = ["Ledger", "Echo", "Pulse", "Stock", "Reach", "Insight", "Studio", "Chatbot"];
+  const allowedAgents: Agent[] = ["Ledger", "Echo", "Pulse", "Stock", "Reach", "Insight", "Studio"];
   if (rawAgent !== undefined && rawAgent !== null && (typeof rawAgent !== "string" || !allowedAgents.includes(rawAgent as Agent))) return fail("الوكيل المحدد غير صالح.");
   const message = typeof rawMessage === "string" ? rawMessage.trim() : "";
   if (!message || message.length > 1200) return fail("اكتب مهمة واضحة (حتى 1200 حرف).");
@@ -323,16 +322,11 @@ export async function POST(request: Request) {
 
   const route = await routeAgent(message, typeof rawAgent === "string" ? rawAgent as Agent : undefined);
   const agent = route.agent;
-  const planAgents: Agent[] = org.planCode === "free" ? ["Insight", "Ledger"] : org.planCode === "pro" ? ["Insight", "Ledger", "Stock"] : ["Insight", "Ledger", "Stock", "Pulse", "Reach", "Echo", "Studio", ...(org.planCode === "business" ? ["Chatbot" as Agent] : [])];
+  const planAgents: Agent[] = org.planCode === "free" ? ["Insight", "Ledger"] : org.planCode === "pro" ? ["Insight", "Ledger", "Stock"] : ["Insight", "Ledger", "Stock", "Pulse", "Reach", "Echo", "Studio"];
   if (!planAgents.includes(agent)) return fail("الوكيل ده متاح في باقات أعلى. راجع صفحة الباقات.", 403);
-  let customerOpenRouterKey: string | null = null;
-  if (["max", "business"].includes(org.planCode)) {
-    const { data: keyRow, error: keyError } = await supabase.from("user_ai_provider_keys")
-      .select("encrypted_key,iv,auth_tag").eq("user_id", user.id).maybeSingle();
-    if (keyError) return fail("تعذر تحميل مفتاح OpenRouter الخاص بحسابك.", 503);
-    if (!keyRow) return fail("أضف مفتاح OpenRouter الخاص بك من الإعدادات أولًا.", 428);
-    try { customerOpenRouterKey = decryptUserApiKey(keyRow); }
-    catch { return fail("تعذر فك تشفير مفتاح OpenRouter. راجع إعداد تشفير المفاتيح على الخادم.", 503); }
+  const platformOpenRouterKey = process.env.OPENROUTER_API_KEY?.trim() || null;
+  if (["max", "business"].includes(org.planCode) && !platformOpenRouterKey) {
+    return fail("خدمة الذكاء الاصطناعي غير مهيأة على الخادم حاليًا. تواصل مع دعم Orbita.", 503);
   }
 
   const { data: task, error: taskError } = await supabase.from("agent_tasks").insert({
@@ -347,7 +341,7 @@ export async function POST(request: Request) {
     let provider = "orbita-local";
     if (["max", "business"].includes(org.planCode)) {
       try {
-        const generated = customerOpenRouterKey ? await generateWithOpenRouter(customerOpenRouterKey, org.planCode, agent, message, execution.result) : null;
+        const generated = platformOpenRouterKey ? await generateWithOpenRouter(platformOpenRouterKey, org.planCode, agent, message, execution.result) : null;
         if (generated) {
           finalReply = generated.text;
           provider = "openrouter:" + generated.model;
