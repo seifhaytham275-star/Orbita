@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "الباقات والأسعار | Orbita",
+  description: "قارن باقات Orbita المجانية والمدفوعة، وتعرّف على حدود الاستخدام والوكلاء والأدوات المتاحة لكل باقة.",
+  alternates: { canonical: "/pricing" },
+  openGraph: { url: "/pricing" }
+};
 import Link from "next/link";
 const plans = [
 {name:"Orbita Free",price:"0",period:"تجربة مجانية لمدة 30 يومًا",users:"مستخدم واحد",tasks:"30 مهمة Astro شهريًا",agents:"وكيلان: Insight وLedger",features:["تقارير وملخصات أساسية","إدارة فواتير محدودة","بدون Orbita Studio"],description:"ابدأ بتنظيم أساسيات عملك."},
