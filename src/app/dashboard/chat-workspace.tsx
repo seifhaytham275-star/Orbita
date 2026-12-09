@@ -73,8 +73,8 @@ export default function ChatWorkspace({ organizationId, planCode }: { organizati
 
   if (planCode !== "business") return null;
 
-  return <section id="orbita-chat" className="astro-enterprise orbita-chat-page" dir="rtl">
-    <div className="astro-main">
+  return <section id="orbita-chat" className="astro-enterprise orbita-chat-page orbita-chat-fluid" dir="rtl">
+    <div className="astro-main orbita-chat-main">
       <header className="astro-topline">
         <div><p className="eyebrow">GENERAL AI CONVERSATION</p><h2>Orbita Chat</h2><p>محادثة عامة مستقلة عن Astro ووكلاء إدارة الشركة.</p></div>
         <span className="astro-live">BUSINESS PLAN</span>
