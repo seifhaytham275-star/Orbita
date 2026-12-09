@@ -20,12 +20,8 @@ export const metadata: Metadata = {
   },
   description: "استخدم Orbita لإدارة عمليات شركتك وتنظيم المهام ومتابعة فريقك من مساحة عمل عربية واحدة، مع مساعد Astro الذكي ووكلاء متخصصين ومراجعة للإجراءات قبل تنفيذها.",
   applicationName: "Orbita",
-  alternates: {
-    canonical: "/"
-  },
   openGraph: {
     type: "website",
-    url: siteUrl,
     siteName: "Orbita",
     locale: "ar_EG",
     title: "Orbita | مساحة عمل ذكية لإدارة الأعمال",
