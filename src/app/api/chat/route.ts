@@ -128,8 +128,9 @@ export async function POST(request: Request) {
   if (!org) return fail("Orbita Chat متاح حاليًا في باقة Business فقط.", 403);
 
   const body: unknown = await request.json().catch(() => null);
-  const messages = body && typeof body === "object" && !Array.isArray(body)
-    ? validMessages((body as { messages?: unknown }).messages) : null;
+  const requestBody = body && typeof body === "object" && !Array.isArray(body)
+    ? body as { messages?: unknown; model?: unknown } : null;
+  const messages = requestBody ? validMessages(requestBody.messages) : null;
   if (!messages) return fail("المحادثة غير صالحة أو طويلة جدًا. ابدأ رسالة جديدة أو قلّل طول المحادثة.");
   if (!process.env.OPENROUTER_API_KEY?.trim()) return fail("خدمة Orbita Chat غير مهيأة على الخادم حاليًا.", 503);
 
