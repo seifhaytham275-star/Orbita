@@ -45,10 +45,19 @@ function validMessages(value: unknown): ChatMessage[] | null {
   return messages;
 }
 
-const ALLOWED_CHAT_MODELS = new Set([\n  "anthropic/claude-sonnet-4",\n  "openai/gpt-4.1",\n  "google/gemini-2.5-flash",\n  "deepseek/deepseek-chat-v3-0324"\n]);\n\nasync function callOpenRouter(messages: ChatMessage[], requestedModel?: unknown) {
+const ALLOWED_CHAT_MODELS = new Set([
+  "anthropic/claude-sonnet-4",
+  "openai/gpt-4.1",
+  "google/gemini-2.5-flash",
+  "deepseek/deepseek-chat-v3-0324"
+]);
+
+async function callOpenRouter(messages: ChatMessage[], requestedModel?: unknown) {
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) throw new Error("خدمة Orbita Chat غير مهيأة على الخادم حاليًا.");
-  const configuredModel = process.env.OPENROUTER_BUSINESS_MODEL?.trim() || "anthropic/claude-sonnet-4";\n  const model = typeof requestedModel === "string" && ALLOWED_CHAT_MODELS.has(requestedModel)\n    ? requestedModel : (ALLOWED_CHAT_MODELS.has(configuredModel) ? configuredModel : "anthropic/claude-sonnet-4");
+  const configuredModel = process.env.OPENROUTER_BUSINESS_MODEL?.trim() || "anthropic/claude-sonnet-4";
+  const model = typeof requestedModel === "string" && ALLOWED_CHAT_MODELS.has(requestedModel)
+    ? requestedModel : (ALLOWED_CHAT_MODELS.has(configuredModel) ? configuredModel : "anthropic/claude-sonnet-4");
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
