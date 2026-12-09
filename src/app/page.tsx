@@ -36,6 +36,36 @@ export default function Home() {
         style={{ display: "block", width: "100%", height: "100dvh", minHeight: "100dvh", border: 0 }}
         allow="clipboard-read; clipboard-write"
       />
+      <section
+        id="orbita-features"
+        dir="rtl"
+        aria-labelledby="orbita-features-title"
+        style={{ padding: "44px clamp(18px, 5vw, 64px)", background: "#0E1522", borderTop: "1px solid #1E293B", fontFamily: "Arial, sans-serif" }}
+      >
+        <div style={{ maxWidth: 1180, margin: "0 auto", lineHeight: 1.9 }}>
+          <h2 id="orbita-features-title" style={{ color: "#F8FAFC", fontSize: 24, fontWeight: 800, margin: "0 0 12px" }}>
+            ماذا يمكنك أن تدير باستخدام Orbita؟
+          </h2>
+          <p style={{ color: "#CBD5E1", fontSize: 15, margin: "0 0 14px" }}>
+            صُممت Orbita لتجميع المهام اليومية في واجهة واضحة بدل التنقل بين أدوات متعددة. يمكنك متابعة مساحة شركتك،
+            وتنظيم العمليات، ومراجعة الطلبات التي تنتظر الموافقة، واستخدام Astro لتوجيه المهمة إلى مساحة العمل المناسبة.
+            كما تتيح المنصة الوصول إلى إعدادات الحساب ومعلومات الباقة من لوحة التحكم.
+          </p>
+          <h2 style={{ color: "#F8FAFC", fontSize: 21, fontWeight: 800, margin: "20px 0 10px" }}>
+            مساحة عمل عربية من البداية إلى المتابعة
+          </h2>
+          <p style={{ color: "#CBD5E1", fontSize: 15, margin: "0 0 14px" }}>
+            تبدأ الرحلة بإنشاء حساب ومساحة عمل، ثم متابعة الأقسام المتاحة حسب إعدادات الحساب والباقة. تساعدك واجهة
+            Orbita على إبقاء معلومات العمل الأساسية والمهام في مكان واحد، مع توضيح الخطوات التي تتطلب مراجعتك قبل
+            تنفيذها. راجع <a href="/preview" style={{ color: "#2DD4BF" }}>جولة المعاينة</a> للتعرف على الواجهة،
+            أو اقرأ <a href="/pricing" style={{ color: "#2DD4BF" }}>تفاصيل الباقات</a> قبل إنشاء حساب.
+          </p>
+          <p style={{ color: "#94A3B8", fontSize: 13, margin: 0 }}>
+            للعودة إلى حسابك الحالي، استخدم <a href="/login" style={{ color: "#2DD4BF" }}>صفحة تسجيل الدخول</a>.
+            وللمستخدم الجديد، تتوفر <a href="/signup" style={{ color: "#2DD4BF" }}>صفحة إنشاء حساب</a>.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }
