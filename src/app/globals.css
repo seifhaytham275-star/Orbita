@@ -487,3 +487,30 @@ footer a{color:var(--accent)}
 @media(min-width:701px){
  .orbita-chat-fluid .astro-thread{min-height:calc(100dvh - 410px)}
 }
+
+
+/* Orbita Chat responsive workspace */
+.orbita-chat-fluid{width:100%;max-width:none;margin:0;padding:clamp(10px,2vw,24px);min-height:calc(100dvh - 130px)}
+.orbita-chat-fluid .orbita-chat-main{width:100%;max-width:none;margin:0}
+.orbita-chat-fluid .astro-topline{width:100%}
+.orbita-chat-fluid .astro-work-grid{display:block;width:100%;max-width:none}
+.orbita-chat-fluid .astro-conversation{width:100%;max-width:none;min-height:calc(100dvh - 260px);display:flex;flex-direction:column}
+.orbita-chat-fluid .astro-thread{width:100%;flex:1;min-height:52vh;max-height:none;overflow-y:auto;padding:clamp(14px,2.5vw,30px)}
+.orbita-chat-fluid .astro-bubble{max-width:min(90%,960px)}
+.orbita-chat-fluid .astro-composer{width:100%;display:flex;gap:10px;align-items:stretch;padding:12px}
+.orbita-chat-fluid .astro-composer input{flex:1;min-width:0;min-height:54px}
+.orbita-chat-fluid .astro-composer button{min-width:112px;min-height:54px}
+.orbita-chat-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.orbita-model-picker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:700}
+.orbita-model-picker select{min-width:200px;min-height:42px;padding:7px 34px 7px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-soft);color:var(--text)}
+@media(max-width:700px){
+ .orbita-chat-fluid{padding:8px}
+ .orbita-chat-fluid .astro-conversation{min-height:calc(100dvh - 210px)}
+ .orbita-chat-fluid .astro-thread{min-height:50vh;padding:12px}
+ .orbita-chat-fluid .astro-bubble{max-width:98%}
+ .orbita-chat-toolbar{align-items:stretch}
+ .orbita-model-picker{width:100%;justify-content:space-between}
+ .orbita-model-picker select{flex:1;min-width:0;max-width:72%}
+ .orbita-chat-fluid .astro-composer{gap:7px;padding:8px}
+ .orbita-chat-fluid .astro-composer button{min-width:78px;padding-inline:10px}
+}
