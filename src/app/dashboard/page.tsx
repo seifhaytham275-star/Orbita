@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import AstroWorkspace from "./astro-workspace";
-import ChatWorkspace from "./chat-workspace";
 import OperationsWorkspace from "./operations-workspace";
 import ApprovalsWorkspace from "./approvals-workspace";
 import DashSubnav from "./dash-subnav";
@@ -61,7 +60,6 @@ export default async function DashboardPage() {
     {profile?.platform_role === "admin" && <p className="admin-link"><Link href="/admin" className="panel-link">فتح لوحة إدارة الشركات</Link></p>}
     <div id="operations" className="dash-anchor"><OperationsWorkspace organizationId={activeOrgId} /></div>
     <div id="astro" className="dash-anchor"><AstroWorkspace organizationId={activeOrgId} /></div>
-    {activePlanCode === "business" && <div id="orbita-chat" className="dash-anchor"><ChatWorkspace organizationId={activeOrgId} planCode={activePlanCode} /></div>}
     <div id="approvals" className="dash-anchor"><ApprovalsWorkspace /></div>
     <p className="dash-note">نسخة تأسيسية: لا تستخدمها لمعالجة مدفوعات أو بيانات عملاء حقيقية قبل استكمال الإعداد واختبارات الأمان.</p>
   </main>;
