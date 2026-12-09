@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" }
+};
+
 export default function Home() {
   return (
     <main style={{ width: "100%", minHeight: "100dvh", margin: 0, padding: 0, background: "#070B12", color: "#F8FAFC" }}>
