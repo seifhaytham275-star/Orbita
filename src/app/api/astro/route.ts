@@ -66,12 +66,12 @@ async function getContext(supabase: Awaited<ReturnType<typeof createSupabaseServ
 function normalizeIntentText(value: string): string {
   return value.toLocaleLowerCase("ar")
     .normalize("NFKC")
-    .replace(/[\\u064B-\\u065F\\u0670]/g, "")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
     .replace(/[إأآ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/[ًٌٍَُِّْـ]/g, "")
-    .replace(/[؟?!،,.;:()[\\]{}"']/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[؟?!،,.;:(){}"']/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
