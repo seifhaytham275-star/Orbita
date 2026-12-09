@@ -21,6 +21,11 @@ export default function ChatWorkspace({ organizationId, planCode }: { organizati
   const threadRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const saved = window.localStorage.getItem("orbita-chat-model");
+    if (saved && CHAT_MODELS.some(item => item.id === saved)) setModel(saved);
+  }, []);
+
+  useEffect(() => {
     if (!organizationId || planCode !== "business") return;
     let active = true;
     fetch("/api/chat").then(async response => {
