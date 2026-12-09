@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBITA — مساحة عمل الأعمال الذكية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+          colors: {
+            orb: {
+              bg: '#070B12',
+              surface: '#0E1522',
+              card: '#121B2B',
+              border: '#1E293B',
+              mint: '#2DD4BF',
+              mintDark: '#14B8A6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070B12;
+      color: #F8FAFC;
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(45, 212, 191, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(45, 212, 191, 0.06) 0%, transparent 38%);
+      background-attachment: fixed;
+    }
+    .en-label {
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .mint-glow {
+      box-shadow: 0 0 32px -10px rgba(45, 212, 191, 0.35);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(45, 212, 191, 0.45);
+      box-shadow: 0 12px 30px -12px rgba(45, 212, 191, 0.18);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-orb-mint selection:text-orb-bg">
+
+  <!-- Top Navbar (Hidden on Login & Signup) -->
+  <header id="mainNavbar" class="sticky top-0 z-40 border-b border-orb-border/80 bg-orb-bg/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo (Right in RTL) -->
+      <button type="button" data-route="home" class="route-btn flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-orb-mint/15 border border-orb-mint/40 flex items-center justify-center text-orb-mint font-black text-lg group-hover:bg-orb-mint group-hover:text-orb-bg transition-colors">
+          O
+        </div>
+        <span class="font-mono font-bold tracking-[0.2em] text-base text-white">ORBITA</span>
+      </button>
+
+      <!-- Nav Links (Left in RTL) -->
+      <nav class="flex items-center gap-2 sm:gap-5">
+        <button type="button" data-route="preview" class="route-btn text-xs sm:text-sm font-medium text-slate-300 hover:text-orb-mint transition-colors px-2 py-1">
+          جولة المعاينة
+        </button>
+        <button type="button" data-route="pricing" class="route-btn text-xs sm:text-sm font-medium text-slate-300 hover:text-orb-mint transition-colors px-2 py-1">
+          الخطة المجانية
+        </button>
+        <button type="button" data-route="login" class="route-btn text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors px-2 py-1">
+          تسجيل الدخول
+        </button>
+        <button type="button" data-route="signup" class="route-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-orb-mint hover:bg-teal-300 text-orb-bg transition-all shadow-lg shadow-orb-mint/20">
+          إنشاء حساب
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- ==================== PAGE 1: HOME (/) ==================== -->
+    <section id="page-home" class="page-section max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-20">
+      <!-- Hero Section (2 Columns) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Right Column: Headline & CTAs -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orb-mint/10 border border-orb-mint/30 text-orb-mint text-[11px] font-bold en-label">
+            <span class="w-1.5 h-1.5 rounded-full bg-orb-mint animate-pulse"></span>
+            BUSINESS WORKSPACE
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-black leading-[1.2] tracking-tight text-white">
+            أدِر شركتك بالكامل من مساحة عمل واحدة
+            <span class="text-orb-mint">بذكاء.</span>
+          </h1>
+
+          <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl">
+            منصة عربية متكاملة تجمع 6 وكلاء ذكاء اصطناعي متخصصين تحت قيادة المنسق الذكي <strong class="text-slate-200">Astro</strong> لإدارة الحسابات، العملاء، الحجوزات، المخزون، التسويق، والتقارير من شاشة واحدة على الموبايل واللابتوب.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <button type="button" data-route="signup" class="route-btn px-6 py-3.5 rounded-xl bg-orb-mint hover:bg-teal-300 text-orb-bg font-extrabold text-sm transition-all shadow-xl shadow-orb-mint/20 flex items-center gap-2">
+              <span>ابدأ مجانًا لمدة شهر واحد</span>
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-route="preview" class="route-btn px-6 py-3.5 rounded-xl bg-orb-surface hover:bg-orb-card border border-orb-border text-white font-bold text-sm transition-all flex items-center gap-2">
+              <i data-lucide="play-circle" class="w-4 h-4 text-orb-mint"></i>
+              <span>شاهد جولة تعريفية</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Left Column: Interactive Astro Workspace Preview -->
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl bg-orb-surface border border-orb-border p-5 sm:p-6 mint-glow space-y-5">
+            <div class="flex items-center justify-between border-b border-orb-border pb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-orb-mint/15 border border-orb-mint/30 flex items-center justify-center text-orb-mint">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <div class="text-[10px] text-orb-mint font-bold en-label">MEET ASTRO</div>
+                  <div class="text-sm font-bold text-white">المنسق الذكي للأعمال</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-orb-mint border border-orb-mint/25">متصل · جاهز</span>
+            </div>
+
+            <!-- Interactive Astro Prompt Box -->
+            <form id="heroAstroForm" class="space-y-3">
+              <label for="heroAstroInput" class="block text-xs font-semibold text-slate-400">اكتب طلبك لـ Astro أو اختر مثالاً جاهزاً:</label>
+              <div class="flex gap-2">
+                <input id="heroAstroInput" type="text" value="أنشئ فاتورة مبيعات لشركة النور بقيمة 12,500 جنيه" class="flex-1 px-3.5 py-2.5 rounded-xl bg-orb-bg border border-orb-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orb-mint" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-orb-mint hover:bg-teal-300 text-orb-bg font-bold text-xs shrink-0 transition-colors">
+                  توجيه
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="astro-preset text-[11px] px-2.5 py-1 rounded-lg bg-orb-card border border-orb-border text-slate-300 hover:border-orb-mint/50 transition-colors" data-cmd="راجع رصيد المخزون المنخفض واطلب شراء">فحص المخزون</button>
+                <button type="button" class="astro-preset text-[11px] px-2.5 py-1 rounded-lg bg-orb-card border border-orb-border text-slate-300 hover:border-orb-mint/50 transition-colors" data-cmd="جدول 3 منشورات لحملة نهاية الشهر">خطة محتوى</button>
+                <button type="button" class="astro-preset text-[11px] px-2.5 py-1 rounded-lg bg-orb-card border border-orb-border text-slate-300 hover:border-orb-mint/50 transition-colors" data-cmd="أعد تقرير أرباح الأسبوع بصيغة PDF">تقرير الأداء</button>
+              </div>
+            </form>
+
+            <!-- Astro Routing Output -->
+            <div id="heroAstroOutput" class="rounded-xl bg-orb-bg border border-orb-border p-4 space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Column Stats Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-orb-surface border border-orb-border p-5 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-orb-mint">6 وكلاء</div>
+          <div class="text-xs text-slate-400 mt-1">متخصصون في كل أقسام شركتك</div>
+        </div>
+        <div class="rounded-2xl bg-orb-surface border border-orb-border p-5 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-white">30 يومًا</div>
+          <div class="text-xs text-slate-400 mt-1">تجربة مجانية كاملة بدون التزام</div>
+        </div>
+        <div class="rounded-2xl bg-orb-surface border border-orb-border p-5 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-white">0 جنيه</div>
+          <div class="text-xs text-slate-400 mt-1">بدون بطاقة بنكية أو خصم تلقائي</div>
+        </div>
+        <div class="rounded-2xl bg-orb-surface border border-orb-border p-5 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-orb-mint">100%</div>
+          <div class="text-xs text-slate-400 mt-1">حساب موحد للموبايل واللابتوب</div>
+        </div>
+      </div>
+
+      <!-- THE ORBITA SUITE (6 Agent Cards) -->
+      <div class="space-y-8">
+        <div class="text-center space-y-2 max-w-2xl mx-auto">
+          <div class="text-xs font-bold text-orb-mint en-label">THE ORBITA SUITE</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">منظومة الوكلاء الستة المتخصصة</h2>
+          <p class="text-sm text-slate-400">كل وكيل يتولى قسمًا كاملًا في شركتك ويتكامل مع الباقي عبر المنسق الذكي Astro.</p>
+        </div>
+
+        <div id="suiteGridHome" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- HOW IT WORKS (3 Steps) -->
+      <div class="space-y-8">
+        <div class="text-center space-y-2 max-w-2xl mx-auto">
+          <div class="text-xs font-bold text-orb-mint en-label">HOW IT WORKS</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">ابدأ العمل في ثلاث خطوات بسيطة</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="rounded-2xl bg-orb-surface border border-orb-border p-6 space-y-3">
+            <div class="w-9 h-9 rounded-xl bg-orb-mint/15 text-orb-mint font-mono font-bold text-sm flex items-center justify-center border border-orb-mint/30">01</div>
+            <h3 class="text-base font-bold text-white">أنشئ مساحة عمل شركتك</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">سجّل باسم الشركة ومجال النشاط وكلمة المرور فقط في أقل من دقيقة، بدون الحاجة لبريد إلكتروني أو بطاقة بنكية.</p>
+          </div>
+          <div class="rounded-2xl bg-orb-surface border border-orb-border p-6 space-y-3">
+            <div class="w-9 h-9 rounded-xl bg-orb-mint/15 text-orb-mint font-mono font-bold text-sm flex items-center justify-center border border-orb-mint/30">02</div>
+            <h3 class="text-base font-bold text-white">وجّه Astro بطلبك</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">اكتب ما تحتاجه بالعربية أو استخدم الصوت، وسيقوم Astro بتوجيه المهمة للوكيل المختص مع طلب موافقتك قبل أي إجراء حساس.</p>
+          </div>
+          <div class="rounded-2xl bg-orb-surface border border-orb-border p-6 space-y-3">
+            <div class="w-9 h-9 rounded-xl bg-orb-mint/15 text-orb-mint font-mono font-bold text-sm flex items-center justify-center border border-orb-mint/30">03</div>
+            <h3 class="text-base font-bold text-white">تابع من أي جهاز</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">اعمل من الموبايل أو اللابتوب بنفس الحساب، وصدّر تقاريرك بصيغة PDF أو Excel في أي وقت.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Free Offer Banner -->
+      <div class="rounded-3xl bg-gradient-to-l from-orb-mint/15 via-orb-surface to-orb-surface border border-orb-mint/40 p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 text-center md:text-right">
+          <div class="text-xs font-bold text-orb-mint en-label">FREE 30-DAY TRIAL</div>
+          <h3 class="text-2xl font-extrabold text-white">جاهز لتنظيم عمل شركتك؟ ابدأ شهرك الأول مجانًا</h3>
+          <p class="text-sm text-slate-300">بدون بطاقة بنكية، وبدون أي خصم تلقائي بعد انتهاء التجربة.</p>
+        </div>
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <button type="button" data-route="signup" class="route-btn px-6 py-3 rounded-xl bg-orb-mint hover:bg-teal-300 text-orb-bg font-extrabold text-sm transition-colors">
+            إنشاء حساب مجاني
+          </button>
+          <button type="button" data-route="pricing" class="route-btn px-5 py-3 rounded-xl bg-orb-bg border border-orb-border hover:border-orb-mint/50 text-white font-bold text-sm transition-colors">
+            استعراض الباقات
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: GUEST PREVIEW (/preview) ==================== -->
+    <section id="page-preview" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+      <!-- Mint-bordered Read-Only Alert Banner -->
+      <div class="rounded-2xl bg-orb-mint/10 border border-orb-mint/60 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-orb-mint/20 text-orb-mint flex items-center justify-center shrink-0">
+            <i data-lucide="eye" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-white">جولة المعاينة للزائر (Read-Only Preview)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orb-mint text-orb-bg">معاينة مقفولة للزائر</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">هذه جولة تعريفية توضح دور كل وكيل ودور المنسق Astro دون تنفيذ أوامر فعلية أو عرض بيانات حقيقية.</p>
+          </div>
+        </div>
+        <button type="button" data-route="signup" class="route-btn px-4 py-2 rounded-xl bg-orb-mint text-orb-bg font-bold text-xs shrink-0 hover:bg-teal-300 transition-colors">
+          فتح حساب للتفعيل الكامل
+        </button>
+      </div>
+
+      <!-- Locked Suite Grid -->
+      <div id="suiteGridPreview" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: PRICING (/pricing) ==================== -->
+    <section id="page-pricing" class="page-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
+      <div class="text-center space-y-3 max-w-2xl mx-auto">
+        <div class="text-xs font-bold text-orb-mint en-label">SIMPLE EGP SUBSCRIPTIONS</div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white">باقات مرنة بالجنيه المصري</h1>
+        <p class="text-sm text-slate-400">ابدأ مجانًا لمدة 30 يومًا، أو اختر الباقة المناسبة لحجم فريقك. لا يوجد خصم تلقائي.</p>
+      </div>
+
+      <div id="pricingGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- InstaPay & WhatsApp Payment Info Box -->
+      <div class="rounded-2xl bg-orb-surface border border-orb-border p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-orb-mint/15 border border-orb-mint/30 text-orb-mint flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">آلية الدفع والتفعيل اليدوي الآمن</h3>
+            <p class="text-xs text-slate-400 mt-0.5">يتم الاشتراك في الباقات المدفوعة عبر التحويل على <strong>InstaPay</strong> وإرسال إثبات التحويل عبر <strong>WhatsApp</strong>، ويتم التفعيل يدويًا بعد المراجعة دون خصم تلقائي.</p>
+          </div>
+        </div>
+        <button type="button" id="openInstaPayGuideBtn" class="px-4 py-2.5 rounded-xl bg-orb-card border border-orb-border hover:border-orb-mint/50 text-xs font-bold text-orb-mint shrink-0 transition-colors">
+          عرض تفاصيل التحويل
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: LOGIN (/login) ==================== -->
+    <section id="page-login" class="page-section hidden min-h-screen flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-md space-y-5">
+        <div class="flex items-center justify-between">
+          <button type="button" data-route="home" class="route-btn flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-orb-mint transition-colors">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            <span>العودة للرئيسية</span>
+          </button>
+          <span class="font-mono font-bold tracking-[0.2em] text-sm text-orb-mint">ORBITA</span>
+        </div>
+
+        <div class="rounded-2xl bg-orb-surface border border-orb-border p-6 sm:p-8 shadow-2xl space-y-6">
+          <div class="space-y-1">
+            <h1 class="text-xl font-extrabold text-white">تسجيل الدخول إلى مساحة العمل</h1>
+            <p class="text-xs text-slate-400">أدخل اسم الشركة وكلمة المرور للمتابعة</p>
+          </div>
+
+          <form id="loginForm" class="space-y-4">
+            <div>
+              <label for="loginCompany" class="block text-xs font-semibold text-slate-300 mb-1.5">اسم الشركة أو اسم المستخدم</label>
+              <input id="loginCompany" type="text" required placeholder="مثال: شركة النور للتجارة" class="w-full px-3.5 py-2.5 rounded-xl bg-orb-bg border border-orb-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orb-mint" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="loginPassword" class="text-xs font-semibold text-slate-300">كلمة المرور</label>
+                <button type="button" id="forgotPassBtn" class="text-[11px] font-mono text-orb-mint hover:underline">Forgot Password?</button>
+              </div>
+              <div class="relative">
+                <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-orb-bg border border-orb-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orb-mint" />
+                <button type="button" class="toggle-pass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" data-target="loginPassword">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-orb-mint hover:bg-teal-300 text-orb-bg font-extrabold text-sm transition-colors shadow-lg shadow-orb-mint/20">
+              دخول إلى Orbita
+            </button>
+          </form>
+
+          <div class="text-center text-xs text-slate-400 pt-2 border-t border-orb-border">
+            ليس لديك حساب بعد؟
+            <button type="button" data-route="signup" class="route-btn text-orb-mint font-bold hover:underline mr-1">إنشاء حساب مجانًا</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: SIGNUP (/signup) ==================== -->
+    <section id="page-signup" class="page-section hidden min-h-screen flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-md space-y-5">
+        <div class="flex items-center justify-between">
+          <button type="button" data-route="home" class="route-btn flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-orb-mint transition-colors">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            <span>العودة للرئيسية</span>
+          </button>
+          <span class="font-mono font-bold tracking-[0.2em] text-sm text-orb-mint">ORBITA</span>
+        </div>
+
+        <div class="rounded-2xl bg-orb-surface border border-orb-border p-6 sm:p-8 shadow-2xl space-y-6">
+          <div class="space-y-1">
+            <h1 class="text-xl font-extrabold text-white">إنشاء حساب شركة جديد</h1>
+            <p class="text-xs text-slate-400">لا يُشترط بريد إلكتروني عند التسجيل — ابدأ شهرك المجاني فورًا</p>
+          </div>
+
+          <form id="signupForm" class="space-y-4">
+            <div>
+              <label for="signupCompany" class="block text-xs font-semibold text-slate-300 mb-1.5">اسم الشركة</label>
+              <input id="signupCompany" type="text" required placeholder="مثال: متجر أفق" class="w-full px-3.5 py-2.5 rounded-xl bg-orb-bg border border-orb-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orb-mint" />
+            </div>
+
+            <div>
+              <label for="signupSector" class="block text-xs font-semibold text-slate-300 mb-1.5">مجال النشاط</label>
+              <select id="signupSector" required class="w-full px-3.5 py-2.5 rounded-xl bg-orb-bg border border-orb-border text-sm text-white focus:outline-none focus:border-orb-mint">
+                <option value="" disabled selected>اختر مجال النشاط</option>
+                <option value="تجارة التجزئة">تجارة التجزئة</option>
+                <option value="التجارة الإلكترونية">التجارة الإلكترونية</option>
+                <option value="المطاعم والكافيهات">المطاعم والكافيهات</option>
+                <option value="السياحة والفنادق">السياحة والفنادق</option>
+                <option value="العقارات">العقارات</option>
+                <option value="المقاولات">المقاولات</option>
+                <option value="التصنيع">التصنيع</option>
+                <option value="المخازن">المخازن</option>
+                <option value="النقل والشحن">النقل والشحن</option>
+                <option value="العيادات">العيادات</option>
+                <option value="الصيدليات">الصيدليات</option>
+                <option value="التعليم">التعليم</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="signupPassword" class="text-xs font-semibold text-slate-300">كلمة المرور</label>
+                <button type="button" id="generatePassBtn" class="text-[11px] font-semibold text-orb-mint hover:underline flex items-center gap-1">
+                  <i data-lucide="wand-2" class="w-3 h-3"></i>
+                  <span>توليد كلمة مرور قوية</span>
+                </button>
+              </div>
+              <div class="relative">
+                <input id="signupPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-orb-bg border border-orb-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orb-mint" />
+                <button type="button" class="toggle-pass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" data-target="signupPassword">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-orb-mint hover:bg-teal-300 text-orb-bg font-extrabold text-sm transition-colors shadow-lg shadow-orb-mint/20">
+              إنشاء الحساب مجانًا
+            </button>
+          </form>
+
+          <div class="text-center text-xs text-slate-400 pt-2 border-t border-orb-border">
+            لديك حساب بالفعل؟
+            <button type="button" data-route="login" class="route-btn text-orb-mint font-bold hover:underline mr-1">تسجيل الدخول</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer (Shown on Home, Preview, Pricing) -->
+  <footer id="mainFooter" class="border-t border-orb-border py-8 px-4 sm:px-6 mt-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-orb-mint/15 text-orb-mint font-bold flex items-center justify-center">O</span>
+        <span class="font-mono">© 2026 Orbita. Built for growing businesses.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="button" data-route="preview" class="route-btn hover:text-orb-mint transition-colors">جولة المعاينة</button>
+        <button type="button" data-route="pricing" class="route-btn hover:text-orb-mint transition-colors">الباقات والأسعار</button>
+        <button type="button" data-route="login" class="route-btn hover:text-orb-mint transition-colors">تسجيل الدخول</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- General Info / InstaPay / Agent Detail Modal -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-orb-surface border border-orb-border p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="infoModalTitle" class="text-base font-extrabold text-white">تفاصيل</h3>
+        <button type="button" id="closeInfoModal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-orb-card">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="infoModalBody" class="text-sm text-slate-300 leading-relaxed space-y-3"></div>
+      <div class="flex justify-end pt-2">
+        <button type="button" id="okInfoModal" class="px-4 py-2 rounded-xl bg-orb-mint text-orb-bg font-bold text-xs">حسنًا</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Floating ORBITA Chatbot Assistant -->
+  <div id="chatbotWidget" class="fixed bottom-5 left-5 z-50 flex flex-col items-start gap-3">
+    <!-- Chat Window -->
+    <div id="chatbotPanel" class="hidden w-[330px] sm:w-[370px] rounded-2xl bg-orb-surface border border-orb-mint/40 shadow-2xl overflow-hidden flex-col">
+      <div class="px-4 py-3 bg-orb-card border-b border-orb-border flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-orb-mint/15 border border-orb-mint/40 text-orb-mint flex items-center justify-center">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <span>Orbita Chatbot</span>
+              <span class="w-2 h-2 rounded-full bg-orb-mint animate-pulse"></span>
+            </div>
+            <div class="text-[10px] text-slate-400">مساعد Astro الذكي للشركة</div>
+          </div>
+        </div>
+        <button type="button" id="closeChatBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-orb-bg transition-colors" aria-label="إغلاق المحادثة">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="chatMessages" class="h-72 overflow-y-auto p-3.5 space-y-3 bg-orb-bg/90 text-xs">
+        <div class="flex items-start gap-2">
+          <div class="w-6 h-6 rounded-lg bg-orb-mint/20 text-orb-mint flex items-center justify-center shrink-0 mt-0.5 font-bold">O</div>
+          <div class="rounded-2xl rounded-tr-sm bg-orb-surface border border-orb-border px-3 py-2 text-slate-200 leading-relaxed">
+            أهلاً بك! أنا <strong>Orbita Chatbot</strong> المساعد الذكي المرتبط بـ Astro والوكلاء الستة. كيف أساعدك اليوم؟
+          </div>
+        </div>
+      </div>
+
+      <div class="px-3 py-2 bg-orb-bg border-t border-orb-border flex flex-wrap gap-1.5">
+        <button type="button" class="chat-quick-btn px-2.5 py-1 rounded-lg bg-orb-card border border-orb-border hover:border-orb-mint/50 text-[11px] text-slate-300 transition-colors" data-msg="ما هي الباقات المتاحة؟">الباقات</button>
+        <button type="button" class="chat-quick-btn px-2.5 py-1 rounded-lg bg-orb-card border border-orb-border hover:border-orb-mint/50 text-[11px] text-slate-300 transition-colors" data-msg="كيف يعمل وكيل الحسابات Ledger؟">وكيل Ledger</button>
+        <button type="button" class="chat-quick-btn px-2.5 py-1 rounded-lg bg-orb-card border border-orb-border hover:border-orb-mint/50 text-[11px] text-slate-300 transition-colors" data-msg="كيف أشترك عبر InstaPay؟">الدفع InstaPay</button>
+      </div>
+
+      <form id="chatForm" class="p-2.5 bg-orb-card border-t border-orb-border flex items-center gap-2">
+        <input id="chatInput" type="text" placeholder="اكتب رسالتك هنا..." class="flex-1 px-3 py-2 rounded-xl bg-orb-bg border border-orb-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orb-mint" />
+        <button type="submit" class="p-2 rounded-xl bg-orb-mint hover:bg-teal-300 text-orb-bg transition-colors shrink-0" aria-label="إرسال">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Launcher Button -->
+    <button type="button" id="toggleChatBtn" class="h-12 px-4 rounded-2xl bg-orb-mint hover:bg-teal-300 text-orb-bg font-extrabold text-xs shadow-xl shadow-orb-mint/25 flex items-center gap-2 transition-transform hover:scale-105">
+      <i data-lucide="message-circle" class="w-5 h-5"></i>
+      <span>تحدث مع Orbita</span>
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-orb-mint text-orb-bg text-xs font-extrabold shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toastMsg">تم بنجاح</span>
+  </div>
+
+  <script>
+    const agents = [
+      {
+        num: '01',
+        name: 'Orbita Ledger',
+        role: 'إدارة الفواتير والحسابات والمصروفات',
+        icon: 'receipt',
+        desc: 'يُنشئ الفواتير، يتابع المصروفات والتدفقات النقدية، ويُعد التقارير المحاسبية بدقة مع مراجعتك قبل الاعتماد.'
+      },
+      {
+        num: '02',
+        name: 'Orbita Echo',
+        role: 'خدمة العملاء وتنظيم رسائل وطلبات العملاء',
+        icon: 'message-square',
+        desc: 'ينظّم استفسارات العملاء، يجهز ردودًا سريعة واحترافية، ويربط الطلبات مباشرة بالمبيعات.'
+      },
+      {
+        num: '03',
+        name: 'Orbita Pulse',
+        role: 'إدارة الحجوزات وجدول المواعيد والتذكيرات',
+        icon: 'calendar-check',
+        desc: 'ينسّق المواعيد والحجوزات، يرسل التذكيرات التلقائية، ويمنع تعارض الجداول.'
+      },
+      {
+        num: '04',
+        name: 'Orbita Stock',
+        role: 'متابعة المخزون والمشتريات وأرصدة الأصناف',
+        icon: 'package',
+        desc: 'يراقب كميات الأصناف لحظيًا، ينبهك عند انخفاض المخزون، ويقترح أوامر الشراء.'
+      },
+      {
+        num: '05',
+        name: 'Orbita Reach',
+        role: 'إدارة المحتوى والتسويق والحملات',
+        icon: 'megaphone',
+        desc: 'يخطط الحملات التسويقية وينشئ محتوى المنصات الاجتماعية بالتكامل مع أداة Orbita Studio.'
+      },
+      {
+        num: '06',
+        name: 'Orbita Insight',
+        role: 'التقارير والتحليلات ومؤشرات الأداء',
+        icon: 'bar-chart-3',
+        desc: 'يحلل بيانات الشركة ويستخرج مؤشرات الأداء وتقارير النمو بصيغ PDF و Excel.'
+      }
+    ];
+
+    const plans = [
+      {
+        name: 'Orbita Free',
+        price: '0',
+        period: 'تجربة مجانية 30 يومًا',
+        featured: false,
+        features: [
+          'مستخدم واحد',
+          '30 مهمة Astro شهريًا',
+          'وكيلان: Insight و Ledger',
+          'بدون بطاقة بنكية أو خصم تلقائي'
+        ],
+        cta: 'ابدأ التجربة المجانية',
+        action: 'signup'
+      },
+      {
+        name: 'Orbita Pro',
+        price: '399',
+        period: 'جنيه / شهريًا',
+        featured: false,
+        features: [
+          'حتى مستخدمين (2)',
+          '500 مهمة Astro شهريًا',
+          '3 وكلاء: Insight و Ledger و Stock',
+          'تصدير التقارير بصيغة PDF'
+        ],
+        cta: 'اشترك في Pro',
+        action: 'instapay'
+      },
+      {
+        name: 'Orbita Max',
+        price: '899',
+        period: 'جنيه / شهريًا',
+        featured: true,
+        badge: 'الأكثر اختيارًا',
+        features: [
+          'حتى 10 مستخدمين',
+          '1,800 مهمة Astro شهريًا',
+          'كل الوكلاء الستة + Orbita Studio',
+          'تصدير التقارير PDF و Excel'
+        ],
+        cta: 'اشترك في Max',
+        action: 'instapay'
+      },
+      {
+        name: 'Orbita Business',
+        price: '1,699',
+        period: 'جنيه / شهريًا',
+        featured: false,
+        features: [
+          'حتى 20 مستخدمًا',
+          '2,000 مهمة Astro شهريًا',
+          'كل الوكلاء + Studio + OpenRouter متقدم',
+          'Chatbot مستقل + Astro Voice + دعم أولوية'
+        ],
+        cta: 'اشترك في Business',
+        action: 'instapay'
+      }
+    ];
+
+    let currentRoute = 'home';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._orbToast);
+      window._orbToast = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('infoModalTitle').textContent = title;
+      document.getElementById('infoModalBody').innerHTML = html;
+      const modal = document.getElementById('infoModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('infoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function navigate(route) {
+      currentRoute = route;
+      document.querySelectorAll('.page-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `page-${route}`);
+      });
+      const isAuth = route === 'login' || route === 'signup';
+      document.getElementById('mainNavbar').classList.toggle('hidden', isAuth);
+      document.getElementById('mainFooter').classList.toggle('hidden', isAuth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAgentCards(containerId, locked) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = agents.map(a => `
+        <div data-agent="${a.name}" class="agent-card cursor-pointer rounded-2xl bg-orb-surface border border-orb-border p-5 card-hover flex flex-col justify-between min-h-[185px]">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-11 h-11 rounded-xl bg-orb-mint/15 border border-orb-mint/30 text-orb-mint flex items-center justify-center shrink-0">
+              <i data-lucide="${a.icon}" class="w-5 h-5"></i>
+            </div>
+            ${locked
+              ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orb-card border border-orb-mint/40 text-orb-mint">معاينة مقفولة للزائر</span>'
+              : '<span class="text-slate-500 hover:text-orb-mint transition-colors text-lg leading-none">↗</span>'}
+          </div>
+          <div class="mt-4 space-y-1">
+            <h3 class="font-mono text-base font-bold text-white">${a.name}</h3>
+            <p class="text-xs sm:text-sm text-slate-400">${a.role}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-orb-border/70 flex items-center justify-between text-xs">
+            <span class="font-mono font-bold text-orb-mint">${a.num}</span>
+            <span class="text-slate-500">${locked ? 'اضغط لعرض التفاصيل' : 'استكشف الوكيل'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPricing() {
+      const el = document.getElementById('pricingGrid');
+      el.innerHTML = plans.map(p => `
+        <div class="rounded-2xl bg-orb-surface border ${p.featured ? 'border-orb-mint mint-glow' : 'border-orb-border'} p-6 flex flex-col justify-between relative">
+          ${p.badge ? `<span class="absolute -top-3 left-6 px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-orb-mint text-orb-bg">${p.badge}</span>` : ''}
+          <div class="space-y-4">
+            <div>
+              <h3 class="font-mono text-lg font-bold text-white">${p.name}</h3>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span class="text-3xl font-black text-white">${p.price}</span>
+                <span class="text-xs text-slate-400">${p.period}</span>
+              </div>
+            </div>
+            <ul class="space-y-2.5 pt-4 border-t border-orb-border text-xs sm:text-sm text-slate-300">
+              ${p.features.map(f => `
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orb-mint shrink-0 mt-0.5"></i>
+                  <span>${f}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+          <button type="button" data-plan="${p.name}" data-action="${p.action}" class="plan-cta mt-6 w-full py-3 rounded-xl font-extrabold text-xs sm:text-sm transition-colors ${
+            p.featured
+              ? 'bg-orb-mint hover:bg-teal-300 text-orb-bg'
+              : 'bg-orb-card hover:border-orb-mint/60 border border-orb-border text-white'
+          }">
+            ${p.cta}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function routeAstroCommand(cmd) {
+      const out = document.getElementById('heroAstroOutput');
+      let target = 'Orbita Ledger';
+      let sensitive = true;
+      if (cmd.includes('مخزون') || cmd.includes('شراء')) {
+        target = 'Orbita Stock';
+        sensitive = true;
+      } else if (cmd.includes('منشور') || cmd.includes('حملة') || cmd.includes('تسويق')) {
+        target = 'Orbita Reach + Studio';
+        sensitive = false;
+      } else if (cmd.includes('تقرير') || cmd.includes('أرباح') || cmd.includes('PDF')) {
+        target = 'Orbita Insight';
+        sensitive = false;
+      } else if (cmd.includes('حجز') || cmd.includes('موعد')) {
+        target = 'Orbita Pulse';
+        sensitive = false;
+      } else if (cmd.includes('عميل') || cmd.includes('رسالة')) {
+        target = 'Orbita Echo';
+        sensitive = false;
+      }
+
+      out.innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">توجيه <strong class="text-white">Astro</strong> إلى:</span>
+          <span class="font-mono font-bold text-orb-mint">${target}</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">تم تحليل الطلب: «${cmd}».</p>
+        ${sensitive ? `
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-orb-border">
+            <span class="text-[11px] text-amber-400 font-semibold">إجراء مالي/حساس — يتطلب موافقتك</span>
+            <button type="button" id="approveAstroBtn" class="px-3 py-1 rounded-lg bg-orb-mint text-orb-bg text-[11px] font-bold hover:bg-teal-300 transition-colors">موافقة وتنفيذ</button>
+          </div>
+        ` : `
+          <div class="pt-2 border-t border-orb-border text-[11px] text-orb-mint font-semibold">✓ جاهز للتنفيذ الفوري داخل مساحة العمل</div>
+        `}
+      `;
+    }
+
+    // Event Delegation & Handlers
+    document.addEventListener('click', (e) => {
+      const routeBtn = e.target.closest('.route-btn');
+      if (routeBtn) {
+        const route = routeBtn.getAttribute('data-route');
+        if (route === 'login' || route === 'signup') {
+          window.location.href = route === 'login' ? '/login' : '/signup';
+        } else {
+          navigate(route);
+        }
+        return;
+      }
+
+      const preset = e.target.closest('.astro-preset');
+      if (preset) {
+        const cmd = preset.getAttribute('data-cmd');
+        document.getElementById('heroAstroInput').value = cmd;
+        routeAstroCommand(cmd);
+        return;
+      }
+
+      if (e.target && e.target.id === 'approveAstroBtn') {
+        showToast('تمت الموافقة وتمرير المهمة للوكيل');
+        return;
+      }
+
+      const agentCard = e.target.closest('.agent-card');
+      if (agentCard) {
+        const name = agentCard.getAttribute('data-agent');
+        const ag = agents.find(x => x.name === name);
+        if (ag) {
+          openModal(ag.name, `
+            <p class="text-orb-mint font-bold text-xs">${ag.role}</p>
+            <p>${ag.desc}</p>
+            ${currentRoute === 'preview' ? '<p class="text-xs text-amber-400">أنت الآن في وضع معاينة الزائر. أنشئ حسابًا مجانيًا لتشغيل الوكيل فعليًا.</p>' : ''}
+          `);
+        }
+        return;
+      }
+
+      const planCta = e.target.closest('.plan-cta');
+      if (planCta) {
+        const action = planCta.getAttribute('data-action');
+        const planName = planCta.getAttribute('data-plan');
+        if (action === 'signup') {
+          window.location.href = '/signup';
+        } else {
+          openModal(`الاشتراك في ${planName}`, `
+            <p>يتم الدفع عبر التحويل البنكي السريع <strong>InstaPay</strong> ثم إرسال صورة إيصال التحويل عبر <strong>WhatsApp</strong>.</p>
+            <p class="text-xs text-orb-mint font-semibold">يتم تفعيل الباقة يدويًا بعد مراجعة الإدارة بدون أي خصم تلقائي.</p>
+          `);
+        }
+        return;
+      }
+
+      const toggleBtn = e.target.closest('.toggle-pass');
+      if (toggleBtn) {
+        const input = document.getElementById(toggleBtn.getAttribute('data-target'));
+        if (input) {
+          input.type = input.type === 'password' ? 'text' : 'password';
+        }
+      }
+    });
+
+    document.getElementById('heroAstroForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('heroAstroInput').value.trim();
+      if (val) routeAstroCommand(val);
+    });
+
+    document.getElementById('openInstaPayGuideBtn').addEventListener('click', () => {
+      openModal('تفاصيل التحويل عبر InstaPay', `
+        <p>1. اختر الباقة المناسبة وحوّل القيمة بالجنيه المصري عبر <strong>InstaPay</strong>.</p>
+        <p>2. أرسل لقطة شاشة لإثبات التحويل عبر <strong>WhatsApp</strong> مرفقة باسم شركتك المسجل في Orbita.</p>
+        <p class="text-xs text-orb-mint">يتم التفعيل يدويًا خلال وقت قصير دون ربط بطاقة أو خصم تلقائي.</p>
+      `);
+    });
+
+    document.getElementById('forgotPassBtn').addEventListener('click', () => {
+      openModal('استعادة كلمة المرور', `
+        <p>إذا كنت قد أضفت بريد الاسترداد من إعدادات الحساب، يمكنك استعادة كلمة المرور عبره أو التواصل مع دعم Orbita باسم شركتك.</p>
+      `);
+    });
+
+    document.getElementById('generatePassBtn').addEventListener('click', () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$';
+      let pass = '';
+      for (let i = 0; i < 12; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      const input = document.getElementById('signupPassword');
+      input.value = pass;
+      input.type = 'text';
+      showToast('تم توليد كلمة مرور قوية');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const company = document.getElementById('loginCompany').value.trim();
+      showToast(`مرحبًا بك في مساحة عمل ${company}`);
+      navigate('home');
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const company = document.getElementById('signupCompany').value.trim();
+      const sector = document.getElementById('signupSector').value;
+      showToast(`تم إنشاء حساب ${company} (${sector}) مجانًا`);
+      navigate('home');
+    });
+
+    document.getElementById('closeInfoModal').addEventListener('click', closeModal);
+    document.getElementById('okInfoModal').addEventListener('click', closeModal);
+
+
+    // Chatbot Widget Logic
+    const chatPanel = document.getElementById('chatbotPanel');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+
+    function appendChatMsg(text, isUser) {
+      const wrap = document.createElement('div');
+      wrap.className = isUser ? 'flex justify-end' : 'flex items-start gap-2';
+      if (isUser) {
+        wrap.innerHTML = `<div class="rounded-2xl rounded-tl-sm bg-orb-mint text-orb-bg font-semibold px-3 py-2 max-w-[82%] leading-relaxed">${text}</div>`;
+      } else {
+        wrap.innerHTML = `
+          <div class="w-6 h-6 rounded-lg bg-orb-mint/20 text-orb-mint flex items-center justify-center shrink-0 mt-0.5 font-bold">O</div>
+          <div class="rounded-2xl rounded-tr-sm bg-orb-surface border border-orb-border px-3 py-2 text-slate-200 max-w-[85%] leading-relaxed">${text}</div>
+        `;
+      }
+      chatMessages.appendChild(wrap);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function replyChatbot(userText) {
+      let reply = 'تم استلام رسالتك! سيقوم المنسق الذكي <strong>Astro</strong> بتوجيهها للوكيل المختص داخل مساحة عملك.';
+      if (userText.includes('باقة') || userText.includes('باقات') || userText.includes('سعر')) {
+        reply = 'تتوفر 4 باقات: <strong>Free</strong> مجانًا لمدة 30 يومًا، و<strong>Pro</strong> بـ 399 جنيه، و<strong>Max</strong> بـ 899 جنيه، و<strong>Business</strong> بـ 1,699 جنيه شهريًا.';
+      } else if (userText.includes('Ledger') || userText.includes('حسابات') || userText.includes('فاتورة')) {
+        reply = 'وكيل <strong>Orbita Ledger</strong> يتولى الفواتير والحسابات والمصروفات، ويطلب موافقتك قبل اعتماد أي إجراء مالي حساس.';
+      } else if (userText.includes('InstaPay') || userText.includes('دفع') || userText.includes('اشتراك')) {
+        reply = 'الاشتراك في الباقات المدفوعة يتم عبر التحويل على <strong>InstaPay</strong> ثم إرسال الإيصال على <strong>WhatsApp</strong> لتفعيل الباقة يدويًا بدون خصم تلقائي.';
+      } else if (userText.includes('صوت') || userText.includes('Voice')) {
+        reply = 'ميزة <strong>Astro Voice</strong> متاحة في باقة <strong>Orbita Business</strong> للتحدث مع النظام بدل الكتابة.';
+      }
+      setTimeout(() => appendChatMsg(reply, false), 320);
+    }
+
+    document.getElementById('toggleChatBtn').addEventListener('click', () => {
+      window.location.href = '/dashboard/chat';
+    });
+
+    document.getElementById('closeChatBtn').addEventListener('click', () => {
+      chatPanel.classList.add('hidden');
+      chatPanel.classList.remove('flex');
+    });
+
+    document.querySelectorAll('.chat-quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const msg = btn.getAttribute('data-msg');
+        appendChatMsg(msg, true);
+        replyChatbot(msg);
+      });
+    });
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const txt = chatInput.value.trim();
+      if (!txt) return;
+      appendChatMsg(txt, true);
+      chatInput.value = '';
+      replyChatbot(txt);
+    });
+
+    // Init
+    renderAgentCards('suiteGridHome', false);
+    renderAgentCards('suiteGridPreview', true);
+    renderPricing();
+    routeAstroCommand(document.getElementById('heroAstroInput').value);
+    navigate('home');
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
