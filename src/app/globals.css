@@ -447,3 +447,13 @@ footer a{color:var(--accent)}
 .section-subtitle{margin-top:7px;color:var(--muted);font-size:13px}.agent-detail{margin-top:9px;color:var(--faint);font-size:11px;line-height:1.8}.agent-card{min-height:190px}.agent-card .agent-index{margin:0;padding:0}.teaser-actions{display:flex;gap:9px;flex-wrap:wrap}
 @media(max-width:900px){.orbita-hero-grid{grid-template-columns:1fr;gap:28px;padding-top:44px}.astro-demo{max-width:none}.orbita-home .hero{max-width:760px}}
 @media(max-width:640px){.orbita-home{padding-inline:16px}.orbita-home .topbar{height:auto;min-height:64px;align-items:flex-start;padding-block:12px;flex-direction:column}.orbita-home .home-nav{width:100%;overflow-x:auto;padding-bottom:3px}.orbita-home .home-nav a{white-space:nowrap;padding:7px 9px;font-size:11px}.orbita-hero-grid{padding:34px 0}.orbita-hero-grid .hero h1{font-size:37px}.astro-demo{padding:16px}.astro-demo-input-row{flex-direction:column}.astro-demo-input-row button{min-height:42px;justify-content:center}.astro-demo-footer{align-items:flex-start;flex-direction:column}.stat-strip{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:52px}.stat-strip div{border-bottom:1px solid var(--line)}.agent-grid,.steps-grid{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-direction:column}.pricing-teaser{align-items:flex-start;flex-direction:column;padding:22px}.teaser-actions{width:100%}.teaser-actions a{flex:1}.orbita-home footer{line-height:2}}
+
+
+/* Standalone Orbita Chat layout */
+.orbita-chat-page{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;}
+.orbita-chat-page .astro-main{width:100%;min-width:0;}
+.orbita-chat-page .astro-work-grid{grid-template-columns:minmax(0,1fr);}
+.orbita-chat-page .astro-conversation{width:100%;min-width:0;}
+.orbita-chat-page .astro-thread{min-width:0;overflow-wrap:anywhere;}
+.orbita-chat-page .astro-bubble{overflow-wrap:anywhere;word-break:break-word;}
+@media(max-width:700px){.orbita-chat-page{display:block;min-height:0;margin-top:12px}.orbita-chat-page .astro-main{padding:14px}.orbita-chat-page .astro-topline{flex-wrap:wrap}.orbita-chat-page .astro-composer{flex-wrap:wrap}.orbita-chat-page .astro-composer input{flex-basis:100%}.orbita-chat-page .astro-composer button{width:100%}}
