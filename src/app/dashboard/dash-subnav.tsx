@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 const items = [
   { id: "overview", label: "نظرة عامة" },
@@ -27,9 +28,10 @@ export default function DashSubnav({ isBusiness = false }: { isBusiness?: boolea
 
   return (
     <nav className="dash-subnav" aria-label="أقسام لوحة التحكم">
-      {[...items, ...(isBusiness ? [{ id: "orbita-chat", label: "Orbita Chat" }] : [])].map(item => (
+      {items.map(item => (
         <a key={item.id} href={`#${item.id}`} className={active === item.id ? "active" : undefined}>{item.label}</a>
       ))}
+      {isBusiness && <Link href="/dashboard/chat">Orbita Chat</Link>}
     </nav>
   );
 }
