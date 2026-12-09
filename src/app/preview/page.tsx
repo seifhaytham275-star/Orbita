@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "معاينة Orbita — جولة في مساحة العمل",
+  description: "استكشف أقسام Orbita ووظائف الوكلاء ومساعد Astro في جولة تعريفية آمنة للزوار.",
+  alternates: { canonical: "/preview" },
+  openGraph: { url: "/preview" }
+};
+
 import Link from "next/link";
 
 const sections = [
@@ -22,7 +31,7 @@ export default function PreviewPage() {
         <p>تقدر تتفرج على أقسام المنصة وتفهم كل وكيل بيعمل إيه. وضع الزائر للعرض فقط؛ لا توجد عمليات أو بيانات حقيقية متاحة.</p>
         <p className="notice">وضع المشاهدة فقط — كل البيانات المعروضة تعريفية وليست بيانات عملاء.</p>
       </section>
-      <section className="agent-grid">
+      <section className="agent-grid" aria-labelledby="agents-title">\n        <h2 id="agents-title">الوكلاء والأقسام المتاحة</h2>
         {sections.map(([name, label, description], index) => (
           <article className="agent-card" key={name}>
             <span className="agent-index">0{index + 1}</span>
