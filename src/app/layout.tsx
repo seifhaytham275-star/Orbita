@@ -10,9 +10,43 @@ const cairo = Cairo({
   display: "swap"
 });
 
+const siteUrl = "https://orbita-tau-seven.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Orbita | Business Workspace",
-  description: "Arabic-first AI workspace for small businesses."
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Orbita | مساحة عمل ذكية لإدارة الأعمال",
+    template: "%s | Orbita"
+  },
+  description: "استخدم Orbita لإدارة عمليات شركتك وتنظيم المهام ومتابعة فريقك من مساحة عمل عربية واحدة، مع مساعد Astro الذكي ووكلاء متخصصين ومراجعة للإجراءات قبل تنفيذها.",
+  applicationName: "Orbita",
+  alternates: {
+    canonical: "/"
+  },
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "Orbita",
+    locale: "ar_EG",
+    title: "Orbita | مساحة عمل ذكية لإدارة الأعمال",
+    description: "مساحة عمل عربية لتنظيم عمليات الشركة والمهام ومتابعة الوكلاء المتخصصين بمساعدة Astro."
+  },
+  twitter: {
+    card: "summary",
+    title: "Orbita | مساحة عمل ذكية لإدارة الأعمال",
+    description: "مساحة عمل عربية لتنظيم عمليات الشركة والمهام ومتابعة الوكلاء المتخصصين بمساعدة Astro."
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
+  }
 };
 
 export const viewport: Viewport = {
