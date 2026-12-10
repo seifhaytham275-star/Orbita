@@ -106,7 +106,7 @@ ${knowledgeContext || "No repository excerpts were retrieved for this request. A
         ...messages
       ],
       temperature: 0.55,
-      max_tokens: 1000
+      max_tokens: 512
     }),
     signal: AbortSignal.timeout(25000),
     cache: "no-store"
