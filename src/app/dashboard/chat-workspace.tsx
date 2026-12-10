@@ -2,12 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 
-const CHAT_MODELS = [
-  { id: "anthropic/claude-sonnet-4", label: "Claude Sonnet 4" },
-  { id: "openai/gpt-4.1", label: "GPT-4.1" },
-  { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash" },
-  { id: "deepseek/deepseek-chat-v3-0324", label: "DeepSeek V3" }
-] as const;
+const CHAT_MODEL_LABEL = "Automatic · Server managed";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -17,13 +12,8 @@ export default function ChatWorkspace({ organizationId, planCode }: { organizati
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [configured, setConfigured] = useState(true);
-  const [model, setModel] = useState<string>(CHAT_MODELS[0].id);
   const threadRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const saved = window.localStorage.getItem("orbita-chat-model");
-    if (saved && CHAT_MODELS.some(item => item.id === saved)) setModel(saved);
-  }, []);
 
   useEffect(() => {
     if (!organizationId || planCode !== "business") return;
@@ -64,7 +54,7 @@ export default function ChatWorkspace({ organizationId, planCode }: { organizati
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next, model })
+        body: JSON.stringify({ messages: next })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر إرسال الرسالة.");
@@ -86,7 +76,7 @@ export default function ChatWorkspace({ organizationId, planCode }: { organizati
       </header>
       <div className="astro-work-grid">
         <section className="astro-conversation">
-          <div className="astro-section-head orbita-chat-toolbar"><div><b>محادثة Orbita Chat</b><small>شرح، كتابة، تفكير، تخطيط وأسئلة عامة</small></div><label className="orbita-model-picker"><span>الموديل</span><select value={model} onChange={event => { setModel(event.target.value); window.localStorage.setItem("orbita-chat-model", event.target.value); }} aria-label="اختيار موديل الذكاء الاصطناعي">{CHAT_MODELS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label><span className="astro-active-pill">● متصل</span></div>
+          <div className="astro-section-head orbita-chat-toolbar"><div><b>محادثة Orbita Chat</b><small>شرح، كتابة، تفكير، تخطيط وأسئلة عامة</small></div><span className="astro-inline-note">{CHAT_MODEL_LABEL}</span><span className="astro-active-pill">● متصل</span></div>
           <div className="astro-thread" ref={threadRef} aria-live="polite">
             {!messages.length && <article className="astro-bubble assistant"><small>ORBITA CHAT</small><p>أهلًا بك. اكتب سؤالك أو الموضوع الذي تريد مناقشته، وسأحافظ على سياق المحادثة.</p></article>}
             {messages.map((message, index) => <article key={index} className={"astro-bubble " + message.role}><small>{message.role === "user" ? "أنت" : "ORBITA CHAT"}</small><p>{message.content}</p></article>)}
