@@ -18,7 +18,7 @@ let treeCache: { expiresAt: number; entries: TreeEntry[] } | null = null;
 
 function isSafeTextFile(path: string, size = 0): boolean {
   if (!size || size > 150_000) return false;
-  if (/(^|\/)(\.env|\.git|node_modules|\.next|dist|build|coverage|vendor)(\/|$)/i.test(path)) return false;
+  if (/(^|\/)(\.env[^/]*|\.git|node_modules|\.next|dist|build|coverage|vendor)(\/|$)/i.test(path)) return false;
   if (/(secret|credential|private[-_]?key|service[-_]?role|\.pem$|\.key$)/i.test(path)) return false;
   return /\.(md|mdx|txt|ts|tsx|js|jsx|sql|json|yml|yaml|toml|css)$/i.test(path);
 }
@@ -81,7 +81,7 @@ export async function retrieveOrbitaKnowledge(query: string): Promise<{ context:
     return {
       context: parts.join("\n\n"),
       files,
-      truncated: Boolean((await Promise.resolve(false))) || total >= MAX_TOTAL_CHARS
+      truncated: total >= MAX_TOTAL_CHARS
     };
   } catch (error) {
     console.error("[Orbita knowledge] Retrieval failed", error instanceof Error ? error.message : "unknown");
