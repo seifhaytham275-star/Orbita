@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
     <h1>نسيت كلمة المرور؟</h1>
     <p className="auth-muted">اكتب بريد الاسترداد الذي أضفته وأكدته من إعدادات حسابك. هنرسل لك رابطًا آمنًا لتعيين كلمة مرور جديدة.</p>
     <form onSubmit={submit} className="auth-form">
-      <label>Enter your email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required maxLength={254} placeholder="name@example.com" /></label>
+      <label>البريد الإلكتروني<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required maxLength={254} placeholder="name@example.com" /></label>
       <button type="submit" disabled={busy}>{busy ? "جارٍ إرسال الرابط..." : "إرسال رابط الاستعادة"}</button>
     </form>
     {message && <p className="notice" role="status">{message}</p>}
