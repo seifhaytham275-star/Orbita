@@ -60,6 +60,12 @@ export default function ChatWorkspace({ organizationId, planCode }: { organizati
       if (!response.ok) throw new Error(data.error || "تعذر إرسال الرسالة.");
       setMessages(current => [...current, { role: "assistant", content: data.reply }]);
     } catch (e) {
+      // Keep the user's draft available for retry and remove the optimistic bubble
+      // so a failed request is not presented as part of the saved conversation.
+      setMessages(current => current.length && current[current.length - 1].role === "user" && current[current.length - 1].content === content
+        ? current.slice(0, -1)
+        : current);
+      setDraft(content);
       setError(e instanceof Error ? e.message : "حدث خطأ أثناء إرسال الرسالة.");
     } finally {
       setBusy(false);
