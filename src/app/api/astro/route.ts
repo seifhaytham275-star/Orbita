@@ -73,7 +73,7 @@ type OpenRouterReply = { choices?: Array<{ message?: { content?: string | Array<
 async function generateWithOpenRouter(apiKey: string, planCode: string, agent: Agent, userMessage: string, groundedResult: Record<string, unknown>): Promise<{ text: string; model: string } | null> {
   const isBusiness = planCode === "business";
   const configuredModel = (isBusiness ? process.env.OPENROUTER_BUSINESS_MODEL : process.env.OPENROUTER_MAX_MODEL)?.trim();
-  const model = configuredModel === "recursive/flint-v1.1:free" ? configuredModel : "recursive/flint-v1.1:free";
+  const model = configuredModel || "recursive/flint-v1.1:free";
   const system = agent === "Studio"
     ? "You are Orbita Studio, a professional social media creative producer. Create a useful Arabic creative package for the requested Post, Reel, or Story: hook, caption, scene/slide sequence, visual direction, and CTA. Return concise, actionable Arabic. Do not claim to create an actual image/video file or publish content."
     : agent === "Chatbot"
