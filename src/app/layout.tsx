@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -10,7 +11,7 @@ const cairo = Cairo({
   display: "swap"
 });
 
-const siteUrl = "https://orbita-tau-seven.vercel.app";
+const siteUrl = getPublicSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -55,7 +56,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ar" dir="rtl" className={cairo.variable}>
-      <body><ThemeProvider>{children}</ThemeProvider></body>
+      <body className={cairo.className}><ThemeProvider>{children}</ThemeProvider></body>
     </html>
   );
 }
