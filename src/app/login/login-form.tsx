@@ -54,7 +54,7 @@ export default function LoginForm({ initialError }: { initialError?: string }) {
       <button type="submit" disabled={busy}>{busy ? "جارٍ تسجيل الدخول..." : "دخول إلى Orbita"}</button>
     </form>
     {message && <p className="notice" role="alert">{message}</p>}
-    <p className="auth-muted"><Link href="/forgot-password">Forgot Password?</Link></p>
+    <p className="auth-muted"><Link href="/forgot-password">نسيت كلمة المرور؟</Link></p>
     <p className="auth-muted">ليس لديك حساب؟ <Link href="/signup">إنشاء حساب</Link></p>
   </>;
 }
