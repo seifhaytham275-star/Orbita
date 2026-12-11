@@ -15,7 +15,6 @@ export default function Home() {
           padding: "28px clamp(18px, 5vw, 64px)",
           background: "linear-gradient(120deg, #0E1522 0%, #101D2B 100%)",
           borderBottom: "1px solid #1E293B",
-          fontFamily: "Arial, sans-serif"
         }}
       >
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
@@ -47,7 +46,7 @@ export default function Home() {
         id="orbita-features"
         dir="rtl"
         aria-labelledby="orbita-features-title"
-        style={{ padding: "44px clamp(18px, 5vw, 64px)", background: "#0E1522", borderTop: "1px solid #1E293B", fontFamily: "Arial, sans-serif" }}
+        style={{ padding: "44px clamp(18px, 5vw, 64px)", background: "#0E1522", borderTop: "1px solid #1E293B" }}
       >
         <div style={{ maxWidth: 1180, margin: "0 auto", lineHeight: 1.9 }}>
           <h2 id="orbita-features-title" style={{ color: "#F8FAFC", fontSize: 24, fontWeight: 800, margin: "0 0 12px" }}>
