@@ -189,7 +189,11 @@ async function executeAgent(
   if (agent === "Ledger") {
     const amountMatch = message.match(/(?:مبلغ|بقيمة|بمبلغ|amount)\s*(\d+(?:\.\d+)?)/i);
     const customerMatch = message.match(/(?:للعميل|لعميل|العميل|customer)\s*([^،,]+?)(?=\s+(?:بمبلغ|مبلغ|بقيمة)|$)/i);
-    if (/(?:أنشئ|انشئ|اعمل|سجل|إصدار|اصدر).*فاتورة/i.test(message) && amountMatch && customerMatch) {
+    const wantsInvoice = /(?:أنشئ|انشئ|اعمل|سجل|إصدار|اصدر).*فاتورة/i.test(message);
+    if (wantsInvoice && (!amountMatch || !customerMatch)) {
+      return { status: "completed", result: { action: "invoice_details_required" }, reply: "أقدر أجهز مسودة الفاتورة. اكتب اسم العميل والمبلغ بهذا الشكل: أنشئ فاتورة للعميل أحمد بمبلغ 1500. لم يتم إنشاء أي فاتورة بعد." };
+    }
+    if (wantsInvoice && amountMatch && customerMatch) {
       const amount = Number(amountMatch[1]);
       const customerName = customerMatch[1].trim().slice(0, 160);
       if (!(amount > 0) || !customerName) throw new Error("اكتب اسم العميل والمبلغ بوضوح.");
