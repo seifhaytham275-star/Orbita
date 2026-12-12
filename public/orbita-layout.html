@@ -465,7 +465,7 @@
               <span>Orbita Chatbot</span>
               <span class="w-2 h-2 rounded-full bg-orb-mint animate-pulse"></span>
             </div>
-            <div class="text-[10px] text-slate-400">مساعد Astro الذكي للشركة</div>
+            <div class="text-[10px] text-slate-400">دليل تعريفي للزوار</div>
           </div>
         </div>
         <button type="button" id="closeChatBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-orb-bg transition-colors" aria-label="إغلاق المحادثة">
@@ -477,7 +477,7 @@
         <div class="flex items-start gap-2">
           <div class="w-6 h-6 rounded-lg bg-orb-mint/20 text-orb-mint flex items-center justify-center shrink-0 mt-0.5 font-bold">O</div>
           <div class="rounded-2xl rounded-tr-sm bg-orb-surface border border-orb-border px-3 py-2 text-slate-200 leading-relaxed">
-            أهلاً بك! أنا <strong>Orbita Chatbot</strong> المساعد الذكي المرتبط بـ Astro والوكلاء الستة. كيف أساعدك اليوم؟
+            أهلاً بك! أنا <strong>دليل Orbita</strong>. اسألني عن المنصة والباقات وطريقة الاشتراك.
           </div>
         </div>
       </div>
@@ -871,7 +871,10 @@
       const wrap = document.createElement('div');
       wrap.className = isUser ? 'flex justify-end' : 'flex items-start gap-2';
       if (isUser) {
-        wrap.innerHTML = `<div class="rounded-2xl rounded-tl-sm bg-orb-mint text-orb-bg font-semibold px-3 py-2 max-w-[82%] leading-relaxed">${text}</div>`;
+        const bubble = document.createElement('div');
+        bubble.className = 'rounded-2xl rounded-tl-sm bg-orb-mint text-orb-bg font-semibold px-3 py-2 max-w-[82%] leading-relaxed';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
       } else {
         wrap.innerHTML = `
           <div class="w-6 h-6 rounded-lg bg-orb-mint/20 text-orb-mint flex items-center justify-center shrink-0 mt-0.5 font-bold">O</div>
@@ -883,7 +886,7 @@
     }
 
     function replyChatbot(userText) {
-      let reply = 'تم استلام رسالتك! سيقوم المنسق الذكي <strong>Astro</strong> بتوجيهها للوكيل المختص داخل مساحة عملك.';
+      let reply = 'أقدر أساعدك بمعلومات عامة عن Orbita. لعرض بيانات شركتك واستخدام الوكلاء، سجّل الدخول إلى مساحة عملك.';
       if (userText.includes('باقة') || userText.includes('باقات') || userText.includes('سعر')) {
         reply = 'تتوفر 4 باقات: <strong>Free</strong> مجانًا لمدة 30 يومًا، و<strong>Pro</strong> بـ 399 جنيه، و<strong>Max</strong> بـ 899 جنيه، و<strong>Business</strong> بـ 1,699 جنيه شهريًا.';
       } else if (userText.includes('Ledger') || userText.includes('حسابات') || userText.includes('فاتورة')) {
@@ -897,12 +900,16 @@
     }
 
     document.getElementById('toggleChatBtn').addEventListener('click', () => {
-      window.location.href = '/dashboard/chat';
+      chatPanel.classList.remove('hidden');
+      chatPanel.classList.add('flex');
+      document.getElementById('toggleChatBtn').setAttribute('aria-expanded', 'true');
+      chatInput.focus();
     });
 
     document.getElementById('closeChatBtn').addEventListener('click', () => {
       chatPanel.classList.add('hidden');
       chatPanel.classList.remove('flex');
+      document.getElementById('toggleChatBtn').setAttribute('aria-expanded', 'false');
     });
 
     document.querySelectorAll('.chat-quick-btn').forEach(btn => {
