@@ -47,14 +47,13 @@ function validMessages(value: unknown): ChatMessage[] | null {
 }
 
 const FREE_FALLBACK_MODEL = "recursive/flint-v1.1:free";
-const ALLOWED_CHAT_MODELS = new Set([FREE_FALLBACK_MODEL]);
 
-async function callOpenRouter(messages: ChatMessage[], requestedModel?: unknown, knowledgeContext = "") {
+async function callOpenRouter(messages: ChatMessage[], knowledgeContext = "") {
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) throw new Error("خدمة Orbita Chat غير مهيأة على الخادم حاليًا.");
-  const configuredModel = process.env.OPENROUTER_BUSINESS_MODEL?.trim() || FREE_FALLBACK_MODEL;
-  const model = typeof requestedModel === "string" && ALLOWED_CHAT_MODELS.has(requestedModel)
-    ? requestedModel : (ALLOWED_CHAT_MODELS.has(configuredModel) ? configuredModel : FREE_FALLBACK_MODEL);
+  // The model is server-configured, not client-controlled. Respect any non-empty
+  // deployment model ID instead of silently rejecting it through a fallback-only allowlist.
+  const model = process.env.OPENROUTER_BUSINESS_MODEL?.trim() || FREE_FALLBACK_MODEL;
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -199,7 +198,7 @@ export async function POST(request: Request) {
   try {
     const lastUserMessage = messages[messages.length - 1].content;
     const knowledge = await retrieveOrbitaKnowledge(lastUserMessage);
-    const generated = await callOpenRouter(messages, requestBody?.model, knowledge.context);
+    const generated = await callOpenRouter(messages, knowledge.context);
     const { error: saveError } = await supabase.from("agent_tasks").insert({
       organization_id: org.id,
       requested_by: user.id,
