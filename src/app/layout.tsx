@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
 import "./globals.css";
+import "./orbita-refresh.css";
 import { ThemeProvider } from "@/components/theme-provider";
 
 const cairo = Cairo({
