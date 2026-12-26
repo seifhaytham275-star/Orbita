@@ -2,7 +2,7 @@ export type PaymentMethod = "instapay";
 
 export function getPaymentConfiguration() {
   const receiver = (process.env.INSTAPAY_RECEIVER_IDENTIFIER ?? "").trim();
-  const whatsapp = (process.env.ORBITA_SUPPORT_WHATSAPP ?? "").replace(/\\D/g, "");
+  const whatsapp = (process.env.ORBITA_SUPPORT_WHATSAPP ?? "").replace(/[^0-9]/g, "");
 
   // Fawry is intentionally not advertised until its official checkout and
   // signature-verified webhook are implemented and tested.
