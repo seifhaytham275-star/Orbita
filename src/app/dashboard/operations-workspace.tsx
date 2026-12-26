@@ -13,37 +13,51 @@ export default function OperationsWorkspace({organizationId}:{organizationId:str
  const [tab,setTab]=useState<Tab>("overview"),[customers,setCustomers]=useState<Customer[]>([]),[products,setProducts]=useState<Product[]>([]),[invoices,setInvoices]=useState<Invoice[]>([]),[bookings,setBookings]=useState<Booking[]>([]);
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState(""),[refresh,setRefresh]=useState(0);
  const load=useCallback(async()=>{
-  if(!organizationId)return;setBusy(true);setError("");const db=createSupabaseBrowserClient();
-  const [c,p,i,b]=await Promise.all([
-   db.from("customers").select("id,name,phone,email,notes").eq("organization_id",organizationId).order("created_at",{ascending:false}).limit(100),
-   db.from("products").select("id,name,sku,unit,quantity,reorder_level,unit_cost,sale_price").eq("organization_id",organizationId).order("name").limit(200),
-   db.from("invoices").select("id,invoice_number,customer_name,amount,status,due_date").eq("organization_id",organizationId).order("created_at",{ascending:false}).limit(100),
-   db.from("bookings").select("id,title,starts_at,status").eq("organization_id",organizationId).order("starts_at").limit(100)
-  ]);
-  const failed=[c,p,i,b].find(x=>x.error);if(failed?.error)setError("تعذر تحميل بيانات الشركة. راجع صلاحيات قاعدة البيانات.");
-  else{setCustomers(c.data??[]);setProducts(p.data??[]);setInvoices(i.data??[]);setBookings(b.data??[]);}setBusy(false);
+  if(!organizationId){setCustomers([]);setProducts([]);setInvoices([]);setBookings([]);return;}
+  setBusy(true);setError("");
+  try{
+   const db=createSupabaseBrowserClient();
+   const [c,p,i,b]=await Promise.all([
+    db.from("customers").select("id,name,phone,email,notes").eq("organization_id",organizationId).order("created_at",{ascending:false}).limit(100),
+    db.from("products").select("id,name,sku,unit,quantity,reorder_level,unit_cost,sale_price").eq("organization_id",organizationId).order("name").limit(200),
+    db.from("invoices").select("id,invoice_number,customer_name,amount,status,due_date").eq("organization_id",organizationId).order("created_at",{ascending:false}).limit(100),
+    db.from("bookings").select("id,title,starts_at,status").eq("organization_id",organizationId).order("starts_at").limit(100)
+   ]);
+   const failed=[c,p,i,b].find(x=>x.error);
+   if(failed?.error)throw new Error("تعذر تحميل بيانات الشركة. راجع صلاحيات قاعدة البيانات ثم حاول التحديث.");
+   setCustomers(c.data??[]);setProducts(p.data??[]);setInvoices(i.data??[]);setBookings(b.data??[]);
+  }catch(e){setError(e instanceof Error?e.message:"تعذر تحميل بيانات الشركة. حاول مرة أخرى.");}
+  finally{setBusy(false);}
  },[organizationId]);
  useEffect(()=>{void load();},[load,refresh]);
  async function submit(event:FormEvent<HTMLFormElement>,table:string,build:(d:FormData,userId:string)=>Record<string,unknown>){
   event.preventDefault();if(!organizationId||busy)return;const form=event.currentTarget;setBusy(true);setError("");setNotice("");
-  try{const db=createSupabaseBrowserClient();const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user)throw new Error("سجّل الدخول مرة أخرى.");
-   const {error:e}=await db.from(table).insert(build(new FormData(form),user.id));if(e)throw e;form.reset();setNotice("تم حفظ البيانات بنجاح.");setRefresh(v=>v+1);
-  }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");setBusy(false);}
+  try{
+   const db=createSupabaseBrowserClient();const {data:{user},error:userError}=await db.auth.getUser();
+   if(userError||!user)throw new Error("سجّل الدخول مرة أخرى.");
+   const {error:e}=await db.from(table).insert(build(new FormData(form),user.id));if(e)throw e;
+   form.reset();setNotice("تم حفظ البيانات بنجاح.");setRefresh(v=>v+1);
+  }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");}
+  finally{setBusy(false);}
  }
  async function changeStock(p:Product,delta:number){
   if(!organizationId||busy||Number(p.quantity)+delta<0)return;
   setBusy(true);setError("");setNotice("");
-  const db=createSupabaseBrowserClient();
-  const {data,error:adjustError}=await db.rpc("orbita_adjust_stock",{
-   p_organization_id:organizationId,p_product_id:p.id,p_delta:delta,p_note:"تعديل من لوحة المخزون"
-  });
-  if(adjustError){setError("تعذر تحديث المخزون. لم يتم تسجيل حركة جزئية.");setBusy(false);return;}
-  setNotice(`تم تحديث الرصيد إلى ${data} وتسجيل حركة المخزون بشكل ذري.`);
-  setRefresh(v=>v+1);setBusy(false);
+  try{
+   const db=createSupabaseBrowserClient();
+   const {data,error:adjustError}=await db.rpc("orbita_adjust_stock",{p_organization_id:organizationId,p_product_id:p.id,p_delta:delta,p_note:"تعديل من لوحة المخزون"});
+   if(adjustError)throw new Error("تعذر تحديث المخزون. لم يتم تسجيل حركة جزئية.");
+   setNotice(`تم تحديث الرصيد إلى ${data} وتسجيل حركة المخزون بشكل ذري.`);setRefresh(v=>v+1);
+  }catch(e){setError(e instanceof Error?e.message:"تعذر تحديث المخزون. حاول مرة أخرى.");}
+  finally{setBusy(false);}
  }
  async function bookingStatus(b:Booking,status:string){
-  if(!organizationId||busy)return;setBusy(true);const db=createSupabaseBrowserClient();const {error:e}=await db.from("bookings").update({status}).eq("id",b.id).eq("organization_id",organizationId);
-  if(e)setError("تعذر تحديث حالة الموعد.");else setNotice("تم تحديث حالة الموعد.");setRefresh(v=>v+1);setBusy(false);
+  if(!organizationId||busy)return;setBusy(true);setError("");setNotice("");
+  try{
+   const db=createSupabaseBrowserClient();const {error:e}=await db.from("bookings").update({status}).eq("id",b.id).eq("organization_id",organizationId);
+   if(e)throw e;setNotice("تم تحديث حالة الموعد.");setRefresh(v=>v+1);
+  }catch(e){setError(e instanceof Error?e.message:"تعذر تحديث حالة الموعد.");}
+  finally{setBusy(false);}
  }
  if(!organizationId)return <section className="ops-shell"><h2>إدارة الشركة</h2><p>اربط حسابك بشركة لاستخدام الأدوات.</p></section>;
  const tabs:[Tab,string][]=[["overview","نظرة عامة"],["customers","العملاء"],["stock","المخزون"],["invoices","الفواتير"],["bookings","الحجوزات"]];
