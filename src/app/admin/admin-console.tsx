@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -81,7 +82,7 @@ export default function AdminConsole() {
   }
 
   return <main className="orbita-admin" dir="rtl">
-    <header className="orbita-admin-header"><a className="orbita-admin-brand" href="/"><span>O</span> ORBITA <small>ADMIN</small></a>{dashboard && <div><span>مسجل كـ {dashboard.admin.username}</span><button type="button" onClick={signOut} disabled={busy}>تسجيل الخروج</button></div>}</header>
+    <header className="orbita-admin-header"><Link className="orbita-admin-brand" href="/"><span>O</span> ORBITA <small>ADMIN</small></Link>{dashboard && <div><span>مسجل كـ {dashboard.admin.username}</span><button type="button" onClick={signOut} disabled={busy}>تسجيل الخروج</button></div>}</header>
     {!dashboard ? <section className="orbita-admin-login">
       <p className="orbita-admin-kicker">SECURE PLATFORM ACCESS</p><h1>لوحة إدارة Orbita</h1><p>دخول مخصص لمسؤول المنصة. لا تستخدم بيانات حساب الشركة هنا.</p>
       <form onSubmit={signIn}>
