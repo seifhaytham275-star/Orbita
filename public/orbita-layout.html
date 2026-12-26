@@ -58,9 +58,27 @@
       border-color: rgba(45, 212, 191, 0.45);
       box-shadow: 0 12px 30px -12px rgba(45, 212, 191, 0.18);
     }
+  
+    /* Seasonal Christmas atmosphere — decorative only */
+    .holiday-garland{position:fixed;inset:0 0 auto;height:3px;z-index:60;pointer-events:none;background:linear-gradient(90deg,#166534,#dc2626,#d4a72c,#166534,#dc2626);box-shadow:0 2px 18px rgba(212,167,44,.28);opacity:.9}
+    #holiday-effects{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden}
+    .holiday-snow{position:absolute;top:-8vh;color:#e8f7ff;text-shadow:0 0 9px rgba(210,240,255,.8);opacity:.68;animation:holiday-fall linear infinite;will-change:transform}
+    .holiday-snow:nth-child(1){left:5%;font-size:13px;animation-duration:17s;animation-delay:-8s}
+    .holiday-snow:nth-child(2){left:14%;font-size:9px;animation-duration:22s;animation-delay:-14s}
+    .holiday-snow:nth-child(3){left:27%;font-size:15px;animation-duration:19s;animation-delay:-5s}
+    .holiday-snow:nth-child(4){left:39%;font-size:10px;animation-duration:24s;animation-delay:-17s}
+    .holiday-snow:nth-child(5){left:51%;font-size:14px;animation-duration:18s;animation-delay:-11s}
+    .holiday-snow:nth-child(6){left:63%;font-size:9px;animation-duration:23s;animation-delay:-3s}
+    .holiday-snow:nth-child(7){left:75%;font-size:14px;animation-duration:20s;animation-delay:-15s}
+    .holiday-snow:nth-child(8){left:87%;font-size:11px;animation-duration:25s;animation-delay:-7s}
+    .holiday-snow:nth-child(9){left:96%;font-size:15px;animation-duration:21s;animation-delay:-19s}
+    @keyframes holiday-fall{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}12%{opacity:.7}88%{opacity:.55}100%{transform:translate3d(28px,112vh,0) rotate(260deg);opacity:0}}
+    @media(prefers-reduced-motion:reduce){.holiday-snow{animation:none;display:none}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-orb-mint selection:text-orb-bg">
+  <div class="holiday-garland" aria-hidden="true"></div>
+  <div id="holiday-effects" aria-hidden="true"><span class="holiday-snow">❄</span><span class="holiday-snow">✦</span><span class="holiday-snow">❄</span><span class="holiday-snow">✧</span><span class="holiday-snow">❄</span><span class="holiday-snow">✦</span><span class="holiday-snow">❄</span><span class="holiday-snow">✧</span><span class="holiday-snow">❄</span></div>
 
   <!-- Top Navbar (Hidden on Login & Signup) -->
   <header id="mainNavbar" class="sticky top-0 z-40 border-b border-orb-border/80 bg-orb-bg/85 backdrop-blur-md">
