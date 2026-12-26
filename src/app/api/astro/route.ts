@@ -7,14 +7,18 @@ export const dynamic = "force-dynamic";
 type Agent = "Ledger" | "Echo" | "Pulse" | "Stock" | "Reach" | "Insight" | "Studio" | "Chatbot";
 type OrgContext = { id: string; name: string; industry: string; role: string; planCode: string };
 
-const routing: Array<{ agent: Agent; keywords: string[] }> = [
-  { agent: "Studio", keywords: ["بوست","ريل","ستوري","reel","story","post","social media content"] },
-  { agent: "Stock", keywords: ["مخزون","صنف","منتج","شراء","كمية","رصيد","سكر","أرز","رز","دقيق","زيت","جرام","غرام","كيلو","stock","inventory","product"] },
-  { agent: "Pulse", keywords: ["حجز","موعد","تذكير","booking","appointment","reminder"] },
-  { agent: "Ledger", keywords: ["فاتورة","حساب","مبيعات","مصروف","invoice","account","sales"] },
-  { agent: "Echo", keywords: ["عميل","رسالة","طلب","واتساب","خدمة العملاء","customer","order","whatsapp"] },
-  { agent: "Reach", keywords: ["تسويق","إعلان","منشور","محتوى","حملة","marketing","content","campaign"] },
-  { agent: "Insight", keywords: ["تقرير","تحليل","ملخص","أداء","إحصائيات","report","analytics","summary"] }
+type IntentRule = { agent: Agent; phrases: string[]; priority: number };
+
+// Specific task phrases win over broad business words. This keeps "write a post"
+// in Studio while "build a campaign" goes to Reach, without an extra paid model call.
+const routing: IntentRule[] = [
+  { agent: "Studio", priority: 5, phrases: ["اعمل بوست", "اكتب بوست", "جهز بوست", "صمم بوست", "اعمل ريل", "اكتب كابشن", "جهز ستوري", "بوست سوشيال", "social media post", "write a post", "create a reel", "caption", "reel", "story", "post", "ريل", "ستوري", "بوست", "كابشن"] },
+  { agent: "Reach", priority: 4, phrases: ["خطة تسويق", "استراتيجية تسويق", "حملة إعلانية", "حملة تسويقية", "ادارة الحملات", "marketing strategy", "marketing plan", "ad campaign", "campaign", "marketing", "تسويق", "اعلان", "إعلان", "حملة", "إعلانات"] },
+  { agent: "Stock", priority: 3, phrases: ["مستوى المخزون", "كمية المخزون", "إعادة الطلب", "stock level", "inventory", "stock", "product", "quantity", "مخزون", "صنف", "منتج", "كمية", "رصيد", "سكر", "أرز", "رز", "دقيق", "زيت", "جرام", "غرام", "كيلو"] },
+  { agent: "Pulse", priority: 3, phrases: ["المواعيد القادمة", "احجز موعد", "سجل موعد", "booking", "appointment", "reminder", "حجز", "موعد", "تذكير"] },
+  { agent: "Ledger", priority: 3, phrases: ["الفواتير المستحقة", "إنشاء فاتورة", "اعمل فاتورة", "invoice", "expenses", "expense", "revenue", "sales", "cash flow", "فاتورة", "حسابات", "مبيعات", "مصروف", "إيراد"] },
+  { agent: "Echo", priority: 3, phrases: ["خدمة العملاء", "رد على العميل", "بيانات العميل", "customer support", "customer", "customers", "whatsapp", "order status", "عميل", "عملاء", "رسالة", "واتساب", "شكوى", "طلب عميل"] },
+  { agent: "Insight", priority: 2, phrases: ["تقرير شامل", "حلل البيانات", "تحليل الأداء", "ملخص الشركة", "business summary", "analytics", "dashboard", "report", "summary", "تقرير", "تحليل", "ملخص", "أداء", "إحصائيات"] }
 ];
 
 const money = (value: number) => new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 2 }).format(value);
@@ -59,9 +63,40 @@ async function getContext(supabase: Awaited<ReturnType<typeof createSupabaseServ
   return { id: data.organization_id, name: org.name, industry: org.industry, role: data.role, planCode: org.plan_code || "free" };
 }
 
+function normalizeIntentText(value: string): string {
+  return value.toLocaleLowerCase("ar")
+    .normalize("NFKC")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[إأآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/[؟?!،,.;:(){}"']/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function pickAgent(message: string): Agent {
-  const normalized = message.toLocaleLowerCase("ar");
-  return routing.find(item => item.keywords.some(keyword => normalized.includes(keyword)))?.agent ?? "Insight";
+  const normalized = normalizeIntentText(message);
+  let winner: { agent: Agent; score: number } | null = null;
+  let tied = false;
+
+  for (const rule of routing) {
+    for (const phrase of rule.phrases) {
+      const candidate = normalizeIntentText(phrase);
+      if (!candidate || !normalized.includes(candidate)) continue;
+      const wordSpecificity = candidate.split(" ").filter(Boolean).length;
+      const score = rule.priority * 10 + wordSpecificity * 3 + candidate.length / 100;
+      if (!winner || score > winner.score) {
+        winner = { agent: rule.agent, score };
+        tied = false;
+      } else if (score === winner.score && rule.agent !== winner.agent) {
+        tied = true;
+      }
+    }
+  }
+
+  // Ambiguous requests go to Insight rather than triggering a write-capable agent.
+  return winner && !tied ? winner.agent : "Insight";
 }
 
 async function routeAgent(message: string, selectedAgent?: Agent): Promise<{ agent: Agent; mode: "local_rules"; provider: "orbita-local" }> {
@@ -69,11 +104,11 @@ async function routeAgent(message: string, selectedAgent?: Agent): Promise<{ age
   return { agent: pickAgent(message), mode: "local_rules", provider: "orbita-local" };
 }
 
-type OpenRouterReply = { choices?: Array<{ message?: { content?: string | Array<{ type?: string; text?: string }> } }> };
+type OpenRouterReply = { model?: string; choices?: Array<{ message?: { content?: string | Array<{ type?: string; text?: string }> } }> };
 async function generateWithOpenRouter(apiKey: string, planCode: string, agent: Agent, userMessage: string, groundedResult: Record<string, unknown>): Promise<{ text: string; model: string } | null> {
   const isBusiness = planCode === "business";
   const configuredModel = (isBusiness ? process.env.OPENROUTER_BUSINESS_MODEL : process.env.OPENROUTER_MAX_MODEL)?.trim();
-  const model = configuredModel === "recursive/flint-v1.1:free" ? configuredModel : "recursive/flint-v1.1:free";
+  const model = configuredModel || "recursive/flint-v1.1:free";
   const system = agent === "Studio"
     ? "You are Orbita Studio, a professional social media creative producer. Create a useful Arabic creative package for the requested Post, Reel, or Story: hook, caption, scene/slide sequence, visual direction, and CTA. Return concise, actionable Arabic. Do not claim to create an actual image/video file or publish content."
     : agent === "Chatbot"
@@ -94,7 +129,7 @@ async function generateWithOpenRouter(apiKey: string, planCode: string, agent: A
   const content = data.choices?.[0]?.message?.content;
   const text = (typeof content === "string" ? content : Array.isArray(content) ? content.map(part => part.text || "").join("\\n") : "").trim();
   if (!text) throw new Error("OpenRouter رجّع ردًا فارغًا. جرّب مرة أخرى.");
-  return { text: text.slice(0, 7000), model };
+  return { text: text.slice(0, 7000), model: data.model || model };
 }
 
 async function executeAgent(
