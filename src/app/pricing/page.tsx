@@ -55,7 +55,7 @@ export default async function PricingPage() {
     <header className="topbar"><Link className="brand" href="/"><span className="brand-mark">O</span><span>ORBITA</span></Link><nav className="pricing-nav"><Link href="/login">تسجيل الدخول</Link><Link href="/signup">إنشاء حساب</Link></nav></header>
     <section className="pricing-hero"><p className="eyebrow">SIMPLE EGP SUBSCRIPTIONS</p><h1>اختار الباقة المناسبة <span>لنمو شغلك.</span></h1><p>الأسعار وحدود الاستخدام والمزايا هنا تُقرأ مباشرة من إعدادات الاشتراكات الفعلية، حتى لا تختلف صفحة الأسعار عن شاشة الدفع.</p></section>
     {error || !plans.length ? <section className="notice notice-error" role="status">تعذر تحميل الباقات حاليًا. حاول مرة أخرى لاحقًا.</section> : <section className="pricing-grid" aria-label="الباقات">
-      {plans.map((plan, index) => <article className={plan.code === "max" ? "plan-card plan-featured" : "plan-card"} key={plan.code}>
+      {plans.map(plan => <article className={plan.code === "max" ? "plan-card plan-featured" : "plan-card"} key={plan.code}>
         <span className="plan-tag">{tags[plan.code] ?? "باقة Orbita"}</span><h2>{plan.name}</h2>
         <div className="plan-price"><strong>{plan.monthly_price === 0 ? "0" : new Intl.NumberFormat("ar-EG").format(plan.monthly_price)}</strong><span>{plan.monthly_price === 0 ? "مجاني" : "جنيه"}</span></div>
         <p className="annual-price">{plan.monthly_price === 0 ? "بدون بطاقة دفع" : `${formatMoney(plan.monthly_price, plan.currency)} / شهر`}</p>
