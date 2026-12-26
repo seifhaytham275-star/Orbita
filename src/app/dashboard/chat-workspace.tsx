@@ -74,7 +74,18 @@ export default function ChatWorkspace({ organizationId, planCode }: { organizati
 
   if (planCode !== "business") return null;
 
-  return <section id="orbita-chat" className="astro-enterprise orbita-chat-page orbita-chat-fluid" dir="rtl">
+  return <section id="orbita-chat" className="astro-enterprise orbita-chat-page orbita-chat-fluid orbita-chat-holiday" dir="rtl">
+    <div className="orbita-chat-holiday-snow" aria-hidden="true"><span>❄</span><span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span><span>❄</span></div>
+    <style jsx>{`
+      .orbita-chat-holiday{position:relative;isolation:isolate;overflow:hidden}
+      .orbita-chat-holiday:before{content:"";position:absolute;inset:0 0 auto;height:4px;z-index:2;pointer-events:none;background:linear-gradient(90deg,#166534,#dc2626,#d4a72c,#166534,#dc2626);box-shadow:0 3px 22px rgba(212,167,44,.35)}
+      .orbita-chat-holiday-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+      .orbita-chat-holiday-snow span{position:absolute;top:-35px;color:#eaf8ff;text-shadow:0 0 12px rgba(210,240,255,.9);opacity:.75;font-size:17px;animation:orbitaChatSnow 13s linear infinite}
+      .orbita-chat-holiday-snow span:nth-child(1){left:7%;animation-delay:-2s}.orbita-chat-holiday-snow span:nth-child(2){left:19%;animation-delay:-8s;font-size:12px}.orbita-chat-holiday-snow span:nth-child(3){left:34%;animation-delay:-5s}.orbita-chat-holiday-snow span:nth-child(4){left:49%;animation-delay:-11s;font-size:13px}.orbita-chat-holiday-snow span:nth-child(5){left:66%;animation-delay:-3s}.orbita-chat-holiday-snow span:nth-child(6){left:81%;animation-delay:-9s;font-size:12px}.orbita-chat-holiday-snow span:nth-child(7){left:94%;animation-delay:-6s}
+      @keyframes orbitaChatSnow{from{transform:translateY(-30px) rotate(0);opacity:0}12%{opacity:.75}to{transform:translateY(105vh) rotate(220deg);opacity:0}}
+      .orbita-chat-holiday :global(.astro-main){position:relative;z-index:1}
+      @media(prefers-reduced-motion:reduce){.orbita-chat-holiday-snow span{animation:none;display:none}}
+    `}</style>
     <div className="astro-main orbita-chat-main">
       <header className="astro-topline">
         <div><p className="eyebrow">GENERAL AI CONVERSATION</p><h2>Orbita Chat</h2><p>محادثة عامة مستقلة عن Astro ووكلاء إدارة الشركة.</p></div>
