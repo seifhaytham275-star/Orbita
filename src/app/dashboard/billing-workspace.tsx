@@ -50,7 +50,7 @@ export default function BillingWorkspace({ organizationId }: { organizationId: s
         throw new Error(d.error || "تعذر تسجيل طلب الدفع");
       }
       setPaymentId(d.payment.id);
-      setMessage(d.message || `تم تسجيل الطلب رقم ${d.payment.id}.`);
+      setMessage(d.message || d.warning || `تم تسجيل الطلب رقم ${d.payment.id}.`);
       setData(current => ({ ...current, payments: [d.payment, ...current.payments.filter(p => p.id !== d.payment.id)] }));
     } catch (e) { setError(e instanceof Error ? e.message : "حدث خطأ أثناء تسجيل الطلب."); }
     finally { setBusy(false); }
