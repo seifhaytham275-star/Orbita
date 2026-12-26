@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./orbita-refresh.css";
 import { ThemeProvider } from "@/components/theme-provider";
 
 const siteUrl = "https://orbita-tau-seven.vercel.app";
