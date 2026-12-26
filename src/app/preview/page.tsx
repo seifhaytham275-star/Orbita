@@ -31,7 +31,8 @@ export default function PreviewPage() {
         <p>تقدر تتفرج على أقسام المنصة وتفهم كل وكيل بيعمل إيه. وضع الزائر للعرض فقط؛ لا توجد عمليات أو بيانات حقيقية متاحة.</p>
         <p className="notice">وضع المشاهدة فقط — كل البيانات المعروضة تعريفية وليست بيانات عملاء.</p>
       </section>
-      <section className="agent-grid" aria-labelledby="agents-title">\n        <h2 id="agents-title">الوكلاء والأقسام المتاحة</h2>
+      <section className="agent-grid" aria-labelledby="agents-title">
+        <h2 id="agents-title">الوكلاء والأقسام المتاحة</h2>
         {sections.map(([name, label, description], index) => (
           <article className="agent-card" key={name}>
             <span className="agent-index">0{index + 1}</span>
