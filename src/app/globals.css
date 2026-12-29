@@ -543,3 +543,16 @@ footer a{color:var(--accent)}
 .orbita-admin-empty{padding:35px 12px;text-align:center;color:#a4b1c1;font-size:13px}.orbita-admin-footnote{color:#a4b1c1;font-size:12px;line-height:1.9;margin-top:14px}
 .orbita-admin-message{max-width:1180px;margin:16px auto 0;padding:12px 15px;border-radius:10px;font-size:13px}.orbita-admin-message.error{background:#351d24;color:#ffb4bd}.orbita-admin-message.success{background:#12312e;color:#8ce6d9}
 @media(max-width:700px){.orbita-admin{padding-inline:14px}.orbita-admin-header{min-height:64px}.orbita-admin-header>div{gap:7px;font-size:10px}.orbita-admin-content{margin-top:28px}.orbita-admin-heading{align-items:flex-start;flex-direction:column}.orbita-admin-stats{grid-template-columns:1fr}.orbita-admin-login{padding:22px}.orbita-admin-heading h1{font-size:24px}}
+
+/* Release QA hardening: prevent accidental page-wide horizontal scrolling. */
+html,body{max-width:100%;overflow-x:clip}
+img,video,canvas,iframe{max-width:100%}
+svg{max-width:100%}
+input,select,textarea,button{max-width:100%}
+pre,code{overflow-wrap:anywhere}
+a,button{ -webkit-tap-highlight-color:transparent }
+@media(max-width:760px){
+  .landing-nav{overscroll-behavior-inline:contain}
+  .dash-subnav{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+  .auth-shell,.dashboard-shell,.orbita-landing{min-width:0;max-width:100%}
+}
