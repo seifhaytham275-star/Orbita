@@ -22,31 +22,34 @@ export function ComplianceConsent() {
           setConsent(parsed);
           setAnalytics(Boolean(parsed.analytics));
           setMarketing(Boolean(parsed.marketing));
-          return;
+        } else {
+          setVisible(true);
         }
+      } else {
+        setVisible(true);
       }
     } catch {
-      // If storage is unavailable, keep the banner available and do not enable optional tracking.
+      setVisible(true);
     }
-    setVisible(true);
+    const openPreferences = () => {
+      setVisible(true);
+      setPreferencesOpen(true);
+    };
+    window.addEventListener("orbita:open-cookie-preferences", openPreferences);
+    return () => window.removeEventListener("orbita:open-cookie-preferences", openPreferences);
   }, []);
 
   function save(next: Pick<Consent, "analytics" | "marketing">) {
-    const value: Consent = {
-      necessary: true,
-      analytics: next.analytics,
-      marketing: next.marketing,
-      savedAt: new Date().toISOString(),
-      version: 1
-    };
+    const value: Consent = { necessary: true, analytics: next.analytics, marketing: next.marketing, savedAt: new Date().toISOString(), version: 1 };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+      setConsent(value);
+      setVisible(false);
+      setPreferencesOpen(false);
     } catch {
-      // Consent is not treated as granted when it cannot be persisted.
+      // Do not claim a persistent choice when browser storage is unavailable.
+      setVisible(true);
     }
-    setConsent(value);
-    setVisible(false);
-    setPreferencesOpen(false);
   }
 
   if (!visible && !preferencesOpen) return null;
@@ -65,7 +68,7 @@ export function ComplianceConsent() {
           <label><input type="checkbox" checked={marketing} onChange={(event) => setMarketing(event.target.checked)} /> تسويق اختياري</label>
           <div className="orbita-consent-actions">
             <button type="button" onClick={() => save({ analytics, marketing })}>حفظ اختياراتي</button>
-            <button type="button" className="orbita-consent-secondary" onClick={() => { setPreferencesOpen(false); if (!consent) setVisible(true); }}>رجوع</button>
+            <button type="button" className="orbita-consent-secondary" onClick={() => { setPreferencesOpen(false); if (!consent) setVisible(true); else setVisible(false); }}>رجوع</button>
           </div>
         </div>
       ) : (
