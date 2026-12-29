@@ -24,11 +24,17 @@ export default function SignupPage() {
     const form = new FormData(event.currentTarget);
     const companyName = String(form.get("companyName") || "").trim();
     const industry = String(form.get("industry") || "").trim();
+    const acceptedTerms = form.get("acceptedTerms") === "on";
+    if (!acceptedTerms) {
+      setMessage("يجب مراجعة الشروط وسياسة الخصوصية والموافقة على الشروط للمتابعة.");
+      setBusy(false);
+      return;
+    }
     try {
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ companyName, industry, password })
+        body: JSON.stringify({ companyName, industry, password, acceptedTerms, termsVersion: "2026-12-29", privacyNoticeVersion: "2026-12-29" })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "تعذر إنشاء الحساب.");
@@ -79,6 +85,8 @@ export default function SignupPage() {
       </label>
       <button type="button" className="secondary-action" onClick={()=>setPassword(makePassword())}>توليد كلمة مرور قوية</button>
       <button type="button" className="secondary-action" onClick={()=>setShowPassword(value=>!value)}>{showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}</button>
+      <label className="auth-consent-label"><input type="checkbox" name="acceptedTerms" required /> قرأت <Link href="/terms" target="_blank" rel="noopener noreferrer">الشروط والأحكام</Link> وأوافق عليها، واطلعت على <Link href="/privacy" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</Link>.</label>
+      <p className="auth-muted">صفحات السياسات الحالية مسودات تشغيلية وتحتاج إلى استكمال بيانات الجهة ومراجعة قانونية قبل اعتمادها نهائيًا.</p>
       <button disabled={busy || password.length < 12}>{busy ? "جارٍ إنشاء الحساب..." : "إنشاء الحساب مجانًا"}</button>
     </form>
     {message && <p className="notice notice-error" role="alert">{message}</p>}
