@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { CookiePreferencesLink } from "@/components/compliance-consent";
 
 export const metadata: Metadata = {
   title: "مساحة عمل أوضح لإدارة شركتك",
@@ -49,7 +50,7 @@ export default function Home() {
       </section>
       <section className="landing-workflow" aria-labelledby="workflow-title"><div><p className="landing-kicker">طريقة العمل</p><h2 id="workflow-title">ابدأ بخطوات بسيطة.</h2><p>أنشئ حسابك، أضف مساحة شركتك، ثم استخدم الأقسام المتاحة حسب باقتك وصلاحياتك.</p></div><ol className="landing-steps"><li><span>01</span><div><strong>أنشئ حسابك</strong><p>ابدأ ببيانات حسابك ومساحة شركتك.</p></div></li><li><span>02</span><div><strong>نظّم عملك</strong><p>استخدم العمليات والوكلاء المتاحين لنشاطك.</p></div></li><li><span>03</span><div><strong>راجع وتابع</strong><p>تابع المهام وراجع الإجراءات التي تتطلب موافقتك.</p></div></li></ol></section>
       <section className="landing-final-cta"><div><p className="landing-kicker">ابدأ مع Orbita</p><h2>خلّي متابعة شغلك أبسط.</h2><p>تعرّف على الباقات أو أنشئ مساحة عملك للبدء.</p></div><div className="landing-actions"><Link className="landing-button landing-button-primary" href="/signup">إنشاء حساب</Link><Link className="landing-button landing-button-secondary" href="/pricing">عرض الباقات والأسعار</Link></div></section>
-      <footer className="landing-footer"><Link className="landing-brand" href="/" aria-label="Orbita - الرئيسية"><span className="landing-brand-mark" aria-hidden="true">O</span><span>ORBITA</span></Link><span>مساحة عمل عربية لإدارة الأعمال</span><nav aria-label="روابط قانونية"><Link href="/privacy">الخصوصية</Link><Link href="/terms">الشروط</Link><Link href="/cookies">ملفات تعريف الارتباط</Link><Link href="/refunds">الإلغاء والاسترداد</Link><Link href="/accessibility">إمكانية الوصول</Link><Link href="/licenses">التراخيص</Link></nav><div><Link href="/preview">جولة المنصة</Link><Link href="/pricing">الباقات</Link><Link href="/login">تسجيل الدخول</Link></div></footer>
+      <footer className="landing-footer"><Link className="landing-brand" href="/" aria-label="Orbita - الرئيسية"><span className="landing-brand-mark" aria-hidden="true">O</span><span>ORBITA</span></Link><span>مساحة عمل عربية لإدارة الأعمال</span><nav aria-label="روابط قانونية"><Link href="/privacy">الخصوصية</Link><Link href="/terms">الشروط</Link><Link href="/cookies">ملفات تعريف الارتباط</Link><Link href="/refunds">الإلغاء والاسترداد</Link><Link href="/accessibility">إمكانية الوصول</Link><Link href="/licenses">التراخيص</Link></nav><div><Link href="/preview">جولة المنصة</Link><Link href="/pricing">الباقات</Link><Link href="/login">تسجيل الدخول</Link></div><CookiePreferencesLink /></footer>
     </main>
   );
 }
